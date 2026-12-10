@@ -42,7 +42,7 @@ export function Hero({ name, avatarImage, yearsExperience, email }: HeroProps) {
 
   return (
     <div ref={ref} className="relative flex flex-col items-center text-center">
-      {/* Portrait — the stage */}
+      {/* Portrait: the stage */}
       {SHOW_PHOTO && (
       <motion.div
         style={{ scale: photoScale, opacity: photoOpacity }}

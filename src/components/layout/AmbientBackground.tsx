@@ -2,7 +2,7 @@
  * The glow you see at the edges when you close your eyes: soft, out-of-focus
  * light pooled near the borders of the screen. Fixed behind everything,
  * monochrome-cool (ice blue, steel, cold white), drifting very slowly.
- * Radial gradients instead of filter: blur — far cheaper to paint.
+ * Radial gradients instead of filter: blur: far cheaper to paint.
  */
 const blobs = [
   // ice blue, top-left

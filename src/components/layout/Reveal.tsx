@@ -9,7 +9,7 @@ interface RevealProps {
   y?: number;
 }
 
-/** Fades and lifts content once as it enters the viewport — nothing more. */
+/** Fades and lifts content once as it enters the viewport: nothing more. */
 export function Reveal({ children, className, delay = 0, y = 32 }: RevealProps) {
   return (
     <motion.div

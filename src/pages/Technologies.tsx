@@ -24,7 +24,7 @@ export function Technologies() {
                 key={group.label}
                 delay={(i % 3) * 0.08}
                 className={cn(
-                  "rounded-[28px] bg-surface p-8 md:p-10",
+                  "glass glass-hover rounded-[28px] p-8 md:p-10",
                   i === 0 && "md:col-span-2 md:row-span-2",
                   i === t.technologies.groups.length - 1 && "md:col-span-3",
                 )}

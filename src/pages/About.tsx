@@ -34,11 +34,11 @@ export function About() {
         {/* Introduction */}
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-16">
           <Reveal className="md:col-span-5">
-            <div className="group overflow-hidden rounded-[28px] bg-surface">
+            <div className="glass group overflow-hidden rounded-[28px] p-1.5">
               <img
                 src="/ruan-pereira.png"
                 alt="Ruan Pereira"
-                className="aspect-[4/5] w-full object-cover object-top transition-transform duration-1000 group-hover:scale-[1.02]"
+                className="aspect-[4/5] w-full rounded-[22px] object-cover object-top transition-transform duration-1000 group-hover:scale-[1.02]"
               />
             </div>
           </Reveal>
@@ -101,7 +101,7 @@ export function About() {
           </div>
         </div>
 
-        {/* What I bring — compact strip */}
+        {/* What I bring: compact strip */}
         <Reveal className="mt-20 md:mt-24">
           <h3 className="mb-8 text-2xl tracking-[-0.025em] text-ink md:text-3xl">
             {t.about.bringTitle}
@@ -115,9 +115,11 @@ export function About() {
               <Reveal
                 key={item.title}
                 delay={i * 0.06}
-                className="rounded-[22px] bg-surface p-7"
+                className="glass glass-hover rounded-[22px] p-7"
               >
-                <Icon strokeWidth={1.6} className="mb-6 h-6 w-6 text-[#a9d2ec]" />
+                <span className="glass-inner mb-6 flex h-11 w-11 items-center justify-center rounded-xl">
+                  <Icon strokeWidth={1.6} className="h-5 w-5 text-[#a9d2ec]" />
+                </span>
                 <h4 className="mb-2 text-lg tracking-[-0.02em] text-ink">
                   {item.title}
                 </h4>

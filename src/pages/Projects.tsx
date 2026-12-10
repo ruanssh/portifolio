@@ -113,7 +113,7 @@ function ProjectCard({
           }
         }}
         transition={{ type: "spring", stiffness: 260, damping: 32 }}
-        className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[28px] bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+        className="group relative flex h-full cursor-pointer flex-col overflow-hidden glass glass-hover rounded-[28px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
       >
         <div className="flex flex-1 flex-col p-8 pb-6">
           {project.category && (
@@ -149,7 +149,7 @@ function ProjectCard({
           </div>
         </div>
 
-        <div className="mx-8 mb-8 overflow-hidden rounded-2xl">
+        <div className="mx-8 mb-8 overflow-hidden rounded-2xl ring-1 ring-white/[0.06]">
           <WindowFrame
             src={project.image}
             alt={project.title}
@@ -206,14 +206,14 @@ function ProjectDetail({
         aria-modal="true"
         aria-label={project.title}
         transition={{ type: "spring", stiffness: 260, damping: 30 }}
-        className="relative max-h-full w-full max-w-5xl overflow-y-auto rounded-[28px] bg-surface shadow-2xl"
+        className="glass relative max-h-full w-full max-w-5xl overflow-y-auto rounded-[28px] bg-[#111113]/90 shadow-2xl"
       >
         <Button
           variant="secondary"
           size="icon"
           aria-label={labels.close}
           onClick={onClose}
-          className="absolute right-4 top-4 z-10 h-9 w-9 rounded-full bg-surface-2/90 backdrop-blur"
+          className="absolute right-4 top-4 z-10 h-9 w-9 rounded-full glass-inner backdrop-blur"
         >
           <X className="h-4 w-4" />
         </Button>
@@ -456,7 +456,7 @@ export function Projects() {
               aria-label={labels.previous}
               disabled={edges.start}
               onClick={() => slide(-1)}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-surface-2 text-ink transition-colors duration-300 hover:bg-line disabled:cursor-default disabled:opacity-35"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center glass glass-hover rounded-full text-ink disabled:cursor-default disabled:opacity-35"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -465,7 +465,7 @@ export function Projects() {
               aria-label={labels.next}
               disabled={edges.end}
               onClick={() => slide(1)}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-surface-2 text-ink transition-colors duration-300 hover:bg-line disabled:cursor-default disabled:opacity-35"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center glass glass-hover rounded-full text-ink disabled:cursor-default disabled:opacity-35"
             >
               <ChevronRight className="h-5 w-5" />
             </button>

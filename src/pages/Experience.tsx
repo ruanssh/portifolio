@@ -4,6 +4,7 @@ import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { SectionHeader } from "@/components/layout/SectionHeader";
 import { Reveal } from "@/components/layout/Reveal";
+import { PaperRef } from "@/components/profile/PaperRef";
 import { useLanguage } from "@/context/LanguageContext";
 import type { ExperienceCompany, Language } from "@/i18n/content";
 
@@ -43,37 +44,22 @@ function month(date: string, lang: Language) {
 }
 
 /** Renders "**bold**" segments as emphasised text so key wins stand out. */
+/** `**bold**` and `[[label]]` (link to the publication) inside story text. */
 function Rich({ text }: { text: string }) {
   return (
     <>
-      {text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
-        i % 2 ? (
-          <strong key={i} className="font-medium text-ink">
-            {part}
-          </strong>
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
-        ),
-      )}
+      {text.split(/(\*\*.+?\*\*|\[\[.+?\]\])/g).map((part, i) => {
+        if (part.startsWith("**") && part.endsWith("**"))
+          return (
+            <strong key={i} className="font-medium text-ink">
+              {part.slice(2, -2)}
+            </strong>
+          );
+        if (part.startsWith("[[") && part.endsWith("]]"))
+          return <PaperRef key={i} label={part.slice(2, -2)} />;
+        return <Fragment key={i}>{part}</Fragment>;
+      })}
     </>
-  );
-}
-
-function Bullets({ items }: { items: string[] }) {
-  return (
-    <ul className="space-y-3">
-      {items.map((item) => (
-        <li
-          key={item}
-          className="flex gap-3 text-[15px] leading-relaxed text-ink-2 md:text-base"
-        >
-          <span className="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-ink-3" />
-          <span>
-            <Rich text={item} />
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -89,42 +75,42 @@ function CompanyCard({
   const first = item.roles[item.roles.length - 1];
   const latest = item.roles[0];
   const isCurrent = latest.endDate === null;
-  const range = `${month(first.startDate, lang)} – ${
+  const range = `${month(first.startDate, lang)} - ${
     latest.endDate ? month(latest.endDate, lang) : present
   }`;
 
   return (
-    <Reveal className="rounded-[28px] bg-surface p-7 md:p-12">
+    <Reveal className="glass rounded-[28px] p-6 md:p-9">
       {/* Company header */}
-      <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-        <div className="flex items-center gap-5">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-lg font-semibold text-ink">
+      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div className="flex items-center gap-4">
+          <div className="glass-inner flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-[15px] font-semibold text-ink">
             {item.logo}
           </div>
           <div>
-            <h3 className="text-3xl tracking-[-0.03em] text-ink md:text-4xl">
+            <h3 className="text-2xl tracking-[-0.025em] text-ink md:text-[28px]">
               {item.company}
             </h3>
-            <p className="mt-1 text-ink-3">
+            <p className="mt-0.5 text-sm text-ink-3">
               {item.descriptor} · {item.location}
             </p>
           </div>
         </div>
 
         <div className="md:text-right">
-          <p className="text-[17px] text-ink">{range}</p>
-          <p className="text-sm text-ink-3">
+          <p className="text-[15px] text-ink">{range}</p>
+          <p className="text-[13px] text-ink-3">
             {duration(first.startDate, latest.endDate, lang)}
           </p>
         </div>
       </div>
 
-      <p className="mt-8 max-w-3xl text-lg leading-relaxed text-ink-2 md:text-xl">
+      <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-ink-2 md:text-base">
         {item.summary}
       </p>
       {item.badge && (
         <span
-          className="mt-5 inline-flex items-center rounded-full border px-3.5 py-1 text-sm"
+          className="mt-4 inline-flex items-center rounded-full border px-3 py-0.5 text-xs"
           style={{
             color: ICE,
             borderColor: `${ICE}40`,
@@ -136,16 +122,16 @@ function CompanyCard({
       )}
 
       {/* Roles timeline */}
-      <ol className="relative mt-12 space-y-12">
-        <span className="absolute bottom-2 left-[5px] top-2 w-px bg-line-strong" />
+      <ol className="relative mt-8 space-y-9">
+        <span className="absolute bottom-2 left-[5px] top-2 w-px bg-gradient-to-b from-[#a9d2ec]/50 via-white/10 to-transparent" />
         {item.roles.map((role, i) => {
           const active = isCurrent && i === 0;
           return (
-            <li key={role.role + role.startDate} className="relative pl-10">
+            <li key={role.role + role.startDate} className="relative pl-8">
               <span
                 className={cn(
-                  "absolute left-0 top-[9px] h-[11px] w-[11px] rounded-full border-2",
-                  active ? "" : "border-line-strong bg-surface",
+                  "absolute left-0 top-[7px] h-[11px] w-[11px] rounded-full border-2",
+                  active ? "" : "border-line-strong bg-canvas",
                 )}
                 style={
                   active
@@ -157,40 +143,46 @@ function CompanyCard({
                     : undefined
                 }
               />
-              <h4 className="text-xl tracking-[-0.02em] text-ink md:text-2xl">
+              <h4 className="text-lg tracking-[-0.02em] text-ink md:text-xl">
                 {role.role}
               </h4>
-              <p className="mt-1 text-sm text-ink-3">
-                {month(role.startDate, lang)} –{" "}
+              <p className="mt-0.5 text-[13px] text-ink-3">
+                {month(role.startDate, lang)} -{" "}
                 {role.endDate ? month(role.endDate, lang) : present} ·{" "}
                 {duration(role.startDate, role.endDate, lang)} · {role.mode}
               </p>
-              <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-ink">
-                {role.scope}
+              {/* Lead paragraph */}
+              <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-ink">
+                <Rich text={role.story[0]} />
               </p>
 
-              {role.groups && (
-                <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
-                  {role.groups.map((group) => (
-                    <div
-                      key={group.title}
-                      className="rounded-2xl bg-surface-2/70 p-5 md:p-6"
-                    >
+              {/* Headline deliveries */}
+              {role.featured && (
+                <div className="mt-5 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                  {role.featured.map((f) => (
+                    <div key={f.title} className="glass-inner rounded-2xl p-5">
                       <p
-                        className="mb-3 text-xs font-semibold uppercase tracking-[0.08em]"
+                        className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em]"
                         style={{ color: ICE }}
                       >
-                        {group.title}
+                        {f.title}
                       </p>
-                      <Bullets items={group.items} />
+                      <p className="text-sm leading-relaxed text-ink-2">
+                        <Rich text={f.text} />
+                      </p>
                     </div>
                   ))}
                 </div>
               )}
 
-              {role.highlights && (
-                <div className="mt-5">
-                  <Bullets items={role.highlights} />
+              {/* The rest of the story */}
+              {role.story.length > 1 && (
+                <div className="mt-5 max-w-3xl space-y-3 text-[15px] leading-relaxed text-ink-2">
+                  {role.story.slice(1).map((paragraph) => (
+                    <p key={paragraph}>
+                      <Rich text={paragraph} />
+                    </p>
+                  ))}
                 </div>
               )}
             </li>
@@ -199,11 +191,11 @@ function CompanyCard({
       </ol>
 
       {/* Stack used there */}
-      <div className="mt-12 flex flex-wrap gap-2 border-t border-line pt-8">
+      <div className="mt-8 flex flex-wrap gap-1.5 border-t border-white/[0.06] pt-6">
         {item.technologies.map((tech) => (
           <span
             key={tech}
-            className="rounded-full bg-surface-2 px-3 py-1 text-xs text-ink-2"
+            className="glass-inner rounded-full px-2.5 py-0.5 text-xs text-ink-2"
           >
             {tech}
           </span>

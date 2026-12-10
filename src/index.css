@@ -5,7 +5,7 @@
     "Inter", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, monospace;
 
-  /* Surfaces — pure black, Apple's dark tiles */
+  /* Surfaces: pure black, Apple's dark tiles */
   --color-canvas: #000000;
   --color-surface: #161617;
   --color-surface-2: #1d1d1f;
@@ -105,7 +105,7 @@
   }
 }
 
-/* Ambient background drift — slow enough to feel alive, not to be noticed */
+/* Ambient background drift: slow enough to feel alive, not to be noticed */
 @keyframes drift-a {
   0%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
   50% { transform: translate(6vw, 5vh) scale(1.12); opacity: 0.7; }
@@ -134,5 +134,44 @@
   .animate-drift-b,
   .animate-drift-c {
     animation: none;
+  }
+}
+
+/* ---------- Glass surfaces ----------
+   Translucent so the ambient glow shows through, a hairline border, and a
+   faint top highlight like light catching the edge of a pane. */
+@utility glass {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.06) 0%,
+    rgb(255 255 255 / 0.025) 100%
+  );
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 24px 60px -32px rgb(0 0 0 / 0.9);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+/* Nested surfaces (a box inside a glass card): lighter, no shadow */
+@utility glass-inner {
+  background: rgb(255 255 255 / 0.035);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+/* Interactive glass: edge picks up ice blue on hover */
+@utility glass-hover {
+  transition:
+    border-color 0.5s ease,
+    background-color 0.5s ease,
+    box-shadow 0.5s ease;
+  &:hover {
+    border-color: rgb(169 210 236 / 0.28);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 0 40px -12px rgb(169 210 236 / 0.25),
+      0 24px 60px -32px rgb(0 0 0 / 0.9);
   }
 }

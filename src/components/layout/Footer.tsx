@@ -12,7 +12,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="border-t border-line bg-surface/40">
+    <footer className="border-t border-white/[0.06] bg-black/30 backdrop-blur-xl">
       <Container>
         <div className="flex flex-col gap-4 py-6 text-xs text-ink-3 md:flex-row md:items-center md:justify-between">
           <p>

@@ -4,6 +4,7 @@ import { AmbientBackground } from "@/components/layout/AmbientBackground";
 import { Home } from "@/pages/Home";
 import { About } from "@/pages/About";
 import { Experience } from "@/pages/Experience";
+import { Publications } from "@/pages/Publications";
 import { Projects } from "@/pages/Projects";
 import { Technologies } from "@/pages/Technologies";
 import { Contact } from "@/pages/Contact";
@@ -17,6 +18,7 @@ function App() {
         <Home />
         <About />
         <Experience />
+        <Publications />
         <Projects />
         <Technologies />
         <Contact />

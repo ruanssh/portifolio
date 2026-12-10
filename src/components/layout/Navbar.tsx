@@ -37,6 +37,7 @@ export function Navbar() {
   const navItems = [
     { label: t.nav.about, href: "#about" },
     { label: t.nav.experience, href: "#experience" },
+    { label: t.nav.publications, href: "#publications" },
     { label: t.nav.projects, href: "#projects" },
     { label: t.nav.technologies, href: "#technologies" },
     { label: t.footer.contact, href: "#contact" },

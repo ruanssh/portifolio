@@ -5,12 +5,13 @@ export interface ExperienceRole {
   startDate: string; // format: "YYYY-MM"
   endDate: string | null; // null = current
   mode: string;
-  /** One sentence on the level of responsibility in this role. */
-  scope: string;
-  /** Wrap the part a recruiter should catch in **double asterisks**. */
-  highlights?: string[];
-  /** Grouped by area of work — used for the broader, more senior roles. */
-  groups?: { title: string; items: string[] }[];
+  /**
+   * Narrative paragraphs. The first one is the lead; wrap what a recruiter
+   * should catch in **double asterisks**.
+   */
+  story: string[];
+  /** Up to two headline deliveries, shown as boxes after the lead paragraph. */
+  featured?: { title: string; text: string }[];
 }
 
 export interface ExperienceCompany {
@@ -48,6 +49,7 @@ export interface SiteContent {
     home: string;
     about: string;
     experience: string;
+    publications: string;
     projects: string;
     technologies: string;
   };
@@ -86,6 +88,22 @@ export interface SiteContent {
     present: string;
     companies: ExperienceCompany[];
   };
+  publications: {
+    title: string;
+    subtitle: string;
+    role: string;
+    read: string;
+    items: {
+      title: string;
+      venue: string;
+      date: string;
+      summary: string;
+      stack: string;
+      metrics: { value: string; label: string }[];
+      url: string;
+      doi: string;
+    }[];
+  };
   projects: {
     title: string;
     subtitle: string;
@@ -111,6 +129,7 @@ export interface SiteContent {
     subtitle: string;
     copy: string;
     copied: string;
+    downloadCv: string;
   };
 }
 
@@ -120,6 +139,7 @@ export const content: Record<Language, SiteContent> = {
       home: "Home",
       about: "About",
       experience: "Experience",
+      publications: "Publications",
       projects: "Projects",
       technologies: "Technologies",
     },
@@ -144,8 +164,8 @@ export const content: Record<Language, SiteContent> = {
       title: "About me.",
       hi: "Hi, I'm Ruan.",
       intro: [
-        "I'm a full stack developer from Manaus, Brazil. I started as an intern in 2021 and today I'm a mid-level developer at Instituto Conecthus, building web applications, APIs, dashboards, and integrations end to end — whatever the product needs.",
-        "I also build AI features into products — RAG pipelines, embeddings, vector search, and LLM integrations — designed, tested, and running in production like any other part of the system.",
+        "I'm a full stack developer from Manaus, Brazil. I started as an intern in 2021 and today I'm a mid-level developer at Instituto Conecthus, building web applications, APIs, dashboards, and integrations end to end, whatever the product needs.",
+        "I also build AI features into products: RAG pipelines, embeddings, vector search, and LLM integrations, designed, tested, and running in production like any other part of the system.",
       ],
       facts: [
         { label: "Currently", value: "Mid-level Full Stack · Conecthus" },
@@ -166,11 +186,11 @@ export const content: Record<Language, SiteContent> = {
         },
         {
           title: "End to end",
-          text: "From requirements with the client to deploy and support — enterprise systems, dashboards, APIs, and integrations like SSO and SAP.",
+          text: "From requirements with the client to deploy and support: enterprise systems, dashboards, APIs, and integrations like SSO and SAP.",
         },
         {
           title: "AI as engineering",
-          text: "RAG pipelines, embeddings, vector search, and LLM integrations built into real products — with the same rigor as the rest of the stack.",
+          text: "RAG pipelines, embeddings, vector search, and LLM integrations built into real products, with the same rigor as the rest of the stack.",
         },
         {
           title: "Infra & delivery",
@@ -183,7 +203,7 @@ export const content: Record<Language, SiteContent> = {
     experience: {
       title: "Experience.",
       subtitle:
-        "Two companies, four roles — and more responsibility at every step.",
+        "Two companies, four roles, and more responsibility at every step.",
       present: "Present",
       companies: [
         {
@@ -200,36 +220,19 @@ export const content: Record<Language, SiteContent> = {
               startDate: "2025-10",
               endDate: null,
               mode: "Hybrid",
-              scope:
-                "Responsible for end-to-end full stack delivery of production systems for industrial clients — from the conversation with the client to architecture, delivery, and operation.",
-              groups: [
+              story: [
+                "I'm a full stack developer on the team behind an industrial client's portfolio of production systems: procurement and approvals, training, project management, ESD monitoring, and more. I take an **active part in architecture decisions** and I'm **responsible for the CI/CD pipelines, Docker containerization, and production deployments**. I also **lead requirements gathering and run meetings directly with the client**, making sure every solution stays aligned with the business.",
+                "I also **digitized the company's operating procedures into executable workflows**, with stages, approvals, and handoffs between departments, giving every area a single, searchable view of **more than 150 procedures** that used to live only in documents. And I **restructured contract management for the client's Sourcing team**, with **dashboards and analytics** showing contract volume by stage, turnaround time, and upcoming expirations, giving the team **the visibility to act on bottlenecks and renew ahead of deadlines**.",
+                "Earlier in the role I delivered **Lean Manufacturing systems**, with traceability and efficiency indicators (OEE, productivity, operational losses) the client uses to make decisions, and an **IIoT platform that monitors operators' ESD wrist straps in real time: LoRa sensor nodes, RFID operator identification, Python microservices, and a React digital twin updated over WebSockets every second**. It took monitoring coverage on the pilot line **from 5% to 100%**, and the project became a [[peer-reviewed paper]] that I co-authored.",
+              ],
+              featured: [
                 {
-                  title: "Product & clients",
-                  items: [
-                    "Turn business needs into systems: **production process tracking, traceability, and efficiency KPIs (OEE, productivity, operational losses)** the client relies on to make decisions.",
-                    "Delivered **real-time operational dashboards** that give management visibility into the shop floor.",
-                  ],
+                  title: "Enterprise AI assistant, in production",
+                  text: "**Technically led** the AI built into the client's procurement and approvals platform: screen-focused agents with tools that query live data, and a **per-procedure expert that answers citing the exact section and page** of internal documents (RAG + LLM). Validated with an **evaluation suite and 128 automated tests**.",
                 },
                 {
-                  title: "Systems & integrations",
-                  items: [
-                    "Designed and shipped **operator monitoring via ESD wristbands**, bringing IoT hardware, access control, and a web application together into one solution.",
-                    "Build front-ends in **React and TypeScript** and services in **Node.js**, with the APIs and integrations that connect the client's systems.",
-                  ],
-                },
-                {
-                  title: "Applied AI",
-                  items: [
-                    "**Designed and integrated AI features into enterprise systems**: document generation, intelligent classification, and process automation.",
-                    "Implemented solutions with **RAG, embeddings, and vector databases**, including **locally hosted models** — no dependency on external APIs.",
-                  ],
-                },
-                {
-                  title: "Process & delivery",
-                  items: [
-                    "**Standardized and automated internal IT processes**, reducing rework and raising the team's efficiency.",
-                    "Ship with **Docker and CI/CD pipelines**, from development environments all the way to production.",
-                  ],
+                  title: "Deploy observability for every system",
+                  text: "Built the **monitoring panel that tracks deployments across all the client's systems**: CI runs, containers, and incidents like a deploy that never reached production or a container that went down. It runs on a **notification queue that never drops a message**.",
                 },
               ],
             },
@@ -238,14 +241,11 @@ export const content: Record<Language, SiteContent> = {
               startDate: "2024-10",
               endDate: "2025-10",
               mode: "Hybrid",
-              scope:
-                "Worked across the whole development cycle — requirements, development, delivery, and maintenance — in an agile (Scrum) team focused on continuous delivery.",
-              highlights: [
-                "Implemented **Single Sign-On (SSO)**, unifying authentication across the client's systems — one login for every application.",
-                "Evolved the **purchase approval system** with **automatic purchase order (PO) generation reflected directly in SAP**, removing a manual step.",
-                "Built **APIs and integrations** that automated internal business processes.",
-                "Worked **directly with stakeholders** on requirements gathering and on rolling out improvements.",
-                "Maintained and evolved production systems within **sprints and continuous delivery**.",
+              story: [
+                "I joined the institute as a full stack developer in an agile Scrum team focused on continuous delivery, building, shipping, and maintaining features across the client's systems.",
+                "I implemented **Single Sign-On (SSO)** to unify authentication across the client's systems, evolved the purchase approval flow with **automatic purchase order (PO) generation posted straight into SAP**, and delivered APIs and integrations between internal and external systems that automated business processes. I also worked on the client's **NPI (New Product Introduction) project**.",
+                "On the IoT side, I **integrated turnstiles with facial recognition terminals**, connecting the devices' access events to the client's enterprise systems in real time, so entry control stopped depending on manual checks.",
+                "Within a year, I was **promoted to mid-level**.",
               ],
             },
           ],
@@ -276,14 +276,10 @@ export const content: Record<Language, SiteContent> = {
               startDate: "2023-10",
               endDate: "2024-10",
               mode: "On-site",
-              scope:
-                "Developed, integrated, and supported industrial systems for a high-volume factory, focused on manufacturing processes, traceability, and operational reliability.",
-              highlights: [
-                "Built **computer vision solutions in Python** for image validation on the line, **integrated with the MES**.",
-                "Created the **material inbound/outbound control system**, with full traceability and **audit history**.",
-                "Developed **asset management** with **S3-compatible** file storage.",
-                "Built **data integrations and operational dashboards** that gave visibility into production.",
-                "Supported **critical production systems** — rework, routing, and access control — where stability isn't optional.",
+              story: [
+                "I worked on the development, integration, and support of industrial systems for a high-volume factory, where traceability and operational reliability aren't optional.",
+                "I built **computer vision solutions in Python** for image analysis and validation on the line, **integrated with the MES**; created the **material inbound/outbound control system** with full traceability and audit history; and developed **asset management** on S3-compatible storage.",
+                "I also delivered **dashboards and data integrations** that supported production decision-making, plus full stack web applications that automated production processes, while supporting critical systems for production, rework, routing, and access control.",
               ],
             },
             {
@@ -291,13 +287,9 @@ export const content: Record<Language, SiteContent> = {
               startDate: "2021-04",
               endDate: "2023-03",
               mode: "On-site",
-              scope:
-                "My start in professional development: internal web applications, relational databases, and teamwork.",
-              highlights: [
-                "Built and maintained **PHP web applications** — CRUD and internal workflows used across the company.",
-                "Modeled data and wrote queries and integrations on **MySQL and SQL Server**.",
-                "Fixed bugs and shipped improvements **driven by user feedback**.",
-                "Version control and team collaboration with **Git and GitHub**.",
+              story: [
+                "Where it all started: building and maintaining **internal PHP web applications**, with CRUD operations and workflows the company used every day.",
+                "I built a solid foundation in **relational databases** (data modeling and queries on MySQL and SQL Server), automated emails and system integrations to speed up internal processes, and learned to work as a team with Git and GitHub, fixing bugs and shipping improvements driven by user feedback.",
               ],
             },
           ],
@@ -314,15 +306,41 @@ export const content: Record<Language, SiteContent> = {
         },
       ],
     },
+    publications: {
+      title: "Publications.",
+      subtitle:
+        "Engineering work that went from the factory floor to a scientific journal.",
+      role: "Co-author",
+      read: "Read the paper",
+      items: [
+        {
+          title:
+            "Smart ESD: An IIoT and Digital Twin Cyber-Physical Framework for Real-Time Electrostatic Discharge Monitoring in Electronics Manufacturing Lines",
+          venue: "Journal of Computer Science and Technology Studies · Vol. 8, No. 12",
+          date: "Nov 2026",
+          summary:
+            "A cyber-physical system that replaces manual wrist strap checks with continuous monitoring of ESD protection on manual insertion lines, validated against IEC 61340-5-1 on an industrial pilot line, with decision-tree models predicting strap wear for predictive maintenance.",
+          stack: "LoRa · RFID · Python microservices · MySQL · React · WebSockets",
+          metrics: [
+            { value: "5% → 100%", label: "monitoring coverage" },
+            { value: "98.5%+", label: "detection precision" },
+            { value: "160 ms", label: "average telemetry latency" },
+            { value: "15", label: "workstations in the pilot" },
+          ],
+          url: "https://al-kindipublisher.com/index.php/jcsts/article/view/13483",
+          doi: "10.32996/jcsts.2026.8.21",
+        },
+      ],
+    },
     projects: {
       title: "Projects.",
       subtitle:
-        "Things I designed, built, and shipped — from AI assistants to industrial systems.",
+        "Things I designed, built, and shipped, from AI assistants to industrial systems.",
       featured: "Featured",
       repository: "Repository",
       visitSite: "Visit site",
       confidential: "Confidential",
-      confidentialTooltip: "Private repository — internal company project",
+      confidentialTooltip: "Private repository, internal company project",
       noPreview: "NO PREVIEW",
       previous: "Previous project",
       next: "Next project",
@@ -468,8 +486,6 @@ export const content: Record<Language, SiteContent> = {
             { name: "Vector Databases" },
             { name: "Qdrant" },
             { name: "Ollama" },
-            { name: "OpenAI" },
-            { name: "Gemini" },
           ],
         },
       ],
@@ -480,6 +496,7 @@ export const content: Record<Language, SiteContent> = {
         "Have a role, a project, or a problem worth solving? My inbox is open.",
       copy: "Copy email",
       copied: "Copied",
+      downloadCv: "Download résumé",
     },
   },
   pt: {
@@ -487,6 +504,7 @@ export const content: Record<Language, SiteContent> = {
       home: "Início",
       about: "Sobre",
       experience: "Experiência",
+      publications: "Publicações",
       projects: "Projetos",
       technologies: "Tecnologias",
     },
@@ -511,8 +529,8 @@ export const content: Record<Language, SiteContent> = {
       title: "Sobre mim.",
       hi: "Oi, eu sou o Ruan.",
       intro: [
-        "Sou desenvolvedor full stack em Manaus. Comecei como estagiário em 2021 e hoje sou pleno no Instituto Conecthus, construindo aplicações web, APIs, dashboards e integrações de ponta a ponta — o que o produto precisar.",
-        "Também construo funcionalidades de IA dentro dos produtos — pipelines de RAG, embeddings, busca vetorial e integração com LLMs — projetadas, testadas e rodando em produção como qualquer outra parte do sistema.",
+        "Sou desenvolvedor full stack em Manaus. Comecei como estagiário em 2021 e hoje sou pleno no Instituto Conecthus, construindo aplicações web, APIs, dashboards e integrações de ponta a ponta, o que o produto precisar.",
+        "Também construo funcionalidades de IA dentro dos produtos: pipelines de RAG, embeddings, busca vetorial e integração com LLMs, projetadas, testadas e rodando em produção como qualquer outra parte do sistema.",
       ],
       facts: [
         { label: "Atualmente", value: "Full Stack Pleno · Conecthus" },
@@ -533,11 +551,11 @@ export const content: Record<Language, SiteContent> = {
         },
         {
           title: "Ponta a ponta",
-          text: "Do requisito com o cliente ao deploy e suporte — sistemas corporativos, dashboards, APIs e integrações como SSO e SAP.",
+          text: "Do requisito com o cliente ao deploy e suporte: sistemas corporativos, dashboards, APIs e integrações como SSO e SAP.",
         },
         {
           title: "IA como engenharia",
-          text: "Pipelines de RAG, embeddings, busca vetorial e integração com LLMs dentro de produtos reais — com o mesmo rigor do resto da stack.",
+          text: "Pipelines de RAG, embeddings, busca vetorial e integração com LLMs dentro de produtos reais, com o mesmo rigor do resto da stack.",
         },
         {
           title: "Infra e entrega",
@@ -550,7 +568,7 @@ export const content: Record<Language, SiteContent> = {
     experience: {
       title: "Experiência.",
       subtitle:
-        "Duas empresas, quatro cargos — e mais responsabilidade a cada passo.",
+        "Duas empresas, quatro cargos e mais responsabilidade a cada passo.",
       present: "Atual",
       companies: [
         {
@@ -567,36 +585,19 @@ export const content: Record<Language, SiteContent> = {
               startDate: "2025-10",
               endDate: null,
               mode: "Híbrido",
-              scope:
-                "Responsável pelo desenvolvimento full stack ponta a ponta de sistemas em produção para clientes industriais — da conversa com o cliente à arquitetura, entrega e operação.",
-              groups: [
+              story: [
+                "Sou desenvolvedor full stack no time por trás do conjunto de sistemas em produção de um cliente industrial: compras e aprovações, treinamentos, gestão de projetos, monitoramento de ESD e outros. Tenho **participação ativa nas decisões de arquitetura** e sou **responsável pelos pipelines de CI/CD, pela containerização com Docker e pelo deploy em produção**. Também **conduzo o levantamento de requisitos e as reuniões direto com o cliente**, garantindo que cada solução esteja alinhada ao negócio.",
+                "Também **digitalizei os procedimentos operacionais da empresa em fluxos executáveis**, com etapas, aprovações e passagens entre departamentos, dando a todas as áreas uma visão única e pesquisável de **mais de 150 procedimentos** que antes só existiam em documento. E **reestruturei a gestão de contratos do time de Sourcing do cliente**, com **dashboards e análises** de volume por etapa, tempo de tramitação e contratos a vencer, dando ao time **visibilidade pra atacar gargalos e renovar antes do prazo**.",
+                "No começo do cargo, entreguei **sistemas de Lean Manufacturing**, com rastreabilidade e indicadores de eficiência (OEE, produtividade, perdas operacionais) que o cliente usa pra tomar decisão, e uma **plataforma IIoT que monitora em tempo real as pulseiras antiestáticas dos operadores: sensores com telemetria LoRa, identificação do operador por RFID, microsserviços em Python e um gêmeo digital em React atualizado via WebSockets a cada segundo**. Levou a cobertura do monitoramento na linha piloto **de 5% para 100%** e virou um [[artigo científico publicado]] do qual sou coautor.",
+              ],
+              featured: [
                 {
-                  title: "Produto e clientes",
-                  items: [
-                    "Traduzo necessidades do negócio em sistemas: **acompanhamento de processos produtivos, rastreabilidade e indicadores de eficiência (OEE, produtividade, perdas operacionais)** que o cliente usa pra tomar decisão.",
-                    "Entreguei **dashboards operacionais em tempo real** que dão à gestão visibilidade do chão de fábrica.",
-                  ],
+                  title: "Assistente de IA corporativo, em produção",
+                  text: "**Liderei tecnicamente** a IA dentro da plataforma de compras e aprovações do cliente: agentes focados em cada tela, com ferramentas que consultam dados reais, e um **especialista por procedimento que responde citando a seção e a página exatas** dos documentos internos (RAG + LLM). Validado com **suíte de avaliação e 128 testes automatizados**.",
                 },
                 {
-                  title: "Sistemas e integrações",
-                  items: [
-                    "Projetei e entreguei o **monitoramento de operadores via pulseiras ESD**, unindo hardware IoT, controle de acesso e aplicação web numa solução só.",
-                    "Construo front-ends em **React e TypeScript** e serviços em **Node.js**, com as APIs e integrações que conectam os sistemas do cliente.",
-                  ],
-                },
-                {
-                  title: "IA aplicada",
-                  items: [
-                    "**Projetei e integrei funcionalidades de IA em sistemas corporativos**: geração de documentos, classificação inteligente e automação de processos.",
-                    "Implementei soluções com **RAG, embeddings e bancos vetoriais**, incluindo **modelos rodando localmente** — sem depender de API externa.",
-                  ],
-                },
-                {
-                  title: "Processo e entrega",
-                  items: [
-                    "**Padronizei e automatizei processos internos de TI**, reduzindo retrabalho e aumentando a eficiência do time.",
-                    "Entrego com **Docker e pipelines de CI/CD**, do ambiente de desenvolvimento até a produção.",
-                  ],
+                  title: "Monitoramento de deploys de todos os sistemas",
+                  text: "Construí o **painel que acompanha os deploys de todos os sistemas do cliente**: execuções de CI, containers e incidentes como um deploy que não chegou em produção ou um container que caiu. Tudo sobre uma **fila de notificações que não perde mensagem**.",
                 },
               ],
             },
@@ -605,14 +606,11 @@ export const content: Record<Language, SiteContent> = {
               startDate: "2024-10",
               endDate: "2025-10",
               mode: "Híbrido",
-              scope:
-                "Atuei em todo o ciclo de desenvolvimento — requisitos, desenvolvimento, entrega e manutenção — num time ágil (Scrum) focado em entrega contínua.",
-              highlights: [
-                "Implementei **Single Sign-On (SSO)**, unificando a autenticação entre os sistemas do cliente — um login pra todas as aplicações.",
-                "Evoluí o **sistema de aprovação de compras** com **geração automática de pedidos de compra (PO) refletida direto no SAP**, eliminando uma etapa manual.",
-                "Construí **APIs e integrações** que automatizaram processos internos do negócio.",
-                "Trabalhei **direto com os stakeholders** no levantamento de requisitos e na implantação das melhorias.",
-                "Mantive e evoluí sistemas em produção dentro de **sprints com entrega contínua**.",
+              story: [
+                "Entrei no instituto como desenvolvedor full stack num time ágil com Scrum focado em entrega contínua, desenvolvendo, entregando e mantendo funcionalidades dos sistemas do cliente.",
+                "Implementei o **Single Sign-On (SSO)** que unificou a autenticação entre os sistemas do cliente, evoluí o fluxo de aprovação de compras com **geração automática de pedidos (PO) lançados direto no SAP**, e entreguei APIs e integrações entre sistemas internos e externos que automatizaram processos do negócio. Também atuei no **projeto de NPI (introdução de novos produtos)** do cliente.",
+                "Na parte de IoT, **integrei catracas a terminais de reconhecimento facial**, ligando os eventos de acesso dos dispositivos aos sistemas corporativos do cliente em tempo real, e o controle de entrada deixou de depender de conferência manual.",
+                "Em um ano, fui **promovido a pleno**.",
               ],
             },
           ],
@@ -643,14 +641,10 @@ export const content: Record<Language, SiteContent> = {
               startDate: "2023-10",
               endDate: "2024-10",
               mode: "Presencial",
-              scope:
-                "Desenvolvimento, integração e suporte de sistemas industriais de uma fábrica de alto volume, com foco em processos de manufatura, rastreabilidade e confiabilidade operacional.",
-              highlights: [
-                "Construí soluções de **visão computacional em Python** pra validação de imagens na linha, **integradas ao MES**.",
-                "Criei o **sistema de controle de entrada/saída de materiais**, com rastreabilidade e **histórico de auditoria** completos.",
-                "Desenvolvi a **gestão de ativos** com armazenamento de arquivos **compatível com S3**.",
-                "Construí **integrações de dados e dashboards operacionais** que deram visibilidade da produção.",
-                "Sustentei **sistemas críticos de produção** — retrabalho, roteamento e controle de acesso — onde estabilidade não é opcional.",
+              story: [
+                "Trabalhei no desenvolvimento, integração e suporte dos sistemas industriais de uma fábrica de alto volume, onde rastreabilidade e confiabilidade operacional não são opcionais.",
+                "Construí soluções de **visão computacional em Python** pra análise e validação de imagens na linha, **integradas ao MES**; criei o **sistema de entrada e saída de materiais** com rastreabilidade e histórico de auditoria; e desenvolvi a **gestão de ativos** com armazenamento compatível com S3.",
+                "Também entreguei **dashboards e integrações de dados** que apoiaram a tomada de decisão da produção, além de aplicações web full stack que automatizaram processos produtivos, enquanto sustentava sistemas críticos de produção, retrabalho, roteamento e controle de acesso.",
               ],
             },
             {
@@ -658,13 +652,9 @@ export const content: Record<Language, SiteContent> = {
               startDate: "2021-04",
               endDate: "2023-03",
               mode: "Presencial",
-              scope:
-                "Meu início no desenvolvimento profissional: aplicações web internas, bancos relacionais e trabalho em equipe.",
-              highlights: [
-                "Construí e mantive **aplicações web em PHP** — CRUD e fluxos internos usados pela empresa.",
-                "Modelei dados e escrevi consultas e integrações em **MySQL e SQL Server**.",
-                "Corrigi bugs e entreguei melhorias **a partir do feedback dos usuários**.",
-                "Versionamento e colaboração em time com **Git e GitHub**.",
+              story: [
+                "Foi onde tudo começou: desenvolvendo e mantendo **aplicações web internas em PHP**, com operações CRUD e fluxos usados no dia a dia da empresa.",
+                "Ganhei uma base sólida em **bancos de dados relacionais** (modelagem e consultas em MySQL e SQL Server), automatizei e-mails e integrações entre sistemas pra agilizar processos internos e aprendi a trabalhar em time com Git e GitHub, corrigindo bugs e entregando melhorias a partir do feedback dos usuários.",
               ],
             },
           ],
@@ -681,15 +671,41 @@ export const content: Record<Language, SiteContent> = {
         },
       ],
     },
+    publications: {
+      title: "Publicações.",
+      subtitle:
+        "Engenharia que saiu do chão de fábrica e chegou a uma revista científica.",
+      role: "Coautor",
+      read: "Ler o artigo",
+      items: [
+        {
+          title:
+            "Smart ESD: An IIoT and Digital Twin Cyber-Physical Framework for Real-Time Electrostatic Discharge Monitoring in Electronics Manufacturing Lines",
+          venue: "Journal of Computer Science and Technology Studies · Vol. 8, No. 12",
+          date: "Nov 2026",
+          summary:
+            "Um sistema ciberfísico que troca a conferência manual das pulseiras antiestáticas por monitoramento contínuo da proteção ESD em linhas de inserção manual, validado pela norma IEC 61340-5-1 numa linha piloto industrial, com árvores de decisão prevendo o desgaste das pulseiras para manutenção preditiva.",
+          stack: "LoRa · RFID · Python microsserviços · MySQL · React · WebSockets",
+          metrics: [
+            { value: "5% → 100%", label: "de cobertura do monitoramento" },
+            { value: "98,5%+", label: "de precisão na detecção" },
+            { value: "160 ms", label: "de latência média da telemetria" },
+            { value: "15", label: "postos no piloto" },
+          ],
+          url: "https://al-kindipublisher.com/index.php/jcsts/article/view/13483",
+          doi: "10.32996/jcsts.2026.8.21",
+        },
+      ],
+    },
     projects: {
       title: "Projetos.",
       subtitle:
-        "Coisas que eu projetei, construí e coloquei no ar — de assistentes com IA a sistemas industriais.",
+        "Coisas que eu projetei, construí e coloquei no ar, de assistentes com IA a sistemas industriais.",
       featured: "Destaque",
       repository: "Repositório",
       visitSite: "Visitar site",
       confidential: "Confidencial",
-      confidentialTooltip: "Repositório privado — projeto interno da empresa",
+      confidentialTooltip: "Repositório privado, projeto interno da empresa",
       noPreview: "SEM PRÉVIA",
       previous: "Projeto anterior",
       next: "Próximo projeto",
@@ -835,8 +851,6 @@ export const content: Record<Language, SiteContent> = {
             { name: "Bancos Vetoriais" },
             { name: "Qdrant" },
             { name: "Ollama" },
-            { name: "OpenAI" },
-            { name: "Gemini" },
           ],
         },
       ],
@@ -847,6 +861,7 @@ export const content: Record<Language, SiteContent> = {
         "Tem uma vaga, um projeto ou um problema que vale resolver? Minha caixa de entrada está aberta.",
       copy: "Copiar e-mail",
       copied: "Copiado",
+      downloadCv: "Baixar currículo",
     },
   },
 };
