@@ -1,226 +1,160 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { appleEase } from "@/lib/motion";
 import { useLanguage } from "@/context/LanguageContext";
-
-const sectionIds = ["home", "about", "experience", "projects", "technologies"];
 
 function LanguageToggle({ className }: { className?: string }) {
   const { language, toggleLanguage } = useLanguage();
 
   return (
-    <div
-      className={cn(
-        "flex items-center rounded-full border border-line-strong p-0.5",
-        className,
-      )}
-    >
-      <button
-        onClick={() => language !== "en" && toggleLanguage()}
-        aria-label="Switch to English"
-        aria-pressed={language === "en"}
-        className={cn(
-          "rounded-full px-2.5 py-1 font-mono text-xs transition-colors duration-200",
-          language === "en"
-            ? "bg-ink text-canvas font-semibold"
-            : "text-ink-3 hover:text-ink-2",
-        )}
-      >
-        EN
-      </button>
-      <button
-        onClick={() => language !== "pt" && toggleLanguage()}
-        aria-label="Switch to Portuguese"
-        aria-pressed={language === "pt"}
-        className={cn(
-          "rounded-full px-2.5 py-1 font-mono text-xs transition-colors duration-200",
-          language === "pt"
-            ? "bg-ink text-canvas font-semibold"
-            : "text-ink-3 hover:text-ink-2",
-        )}
-      >
-        PT
-      </button>
+    <div className={cn("flex items-center gap-1 text-xs", className)}>
+      {(["en", "pt"] as const).map((lang, i) => (
+        <span key={lang} className="flex items-center gap-1">
+          {i > 0 && <span className="text-ink-3">/</span>}
+          <button
+            onClick={() => language !== lang && toggleLanguage()}
+            aria-pressed={language === lang}
+            aria-label={lang === "en" ? "Switch to English" : "Mudar para português"}
+            className={cn(
+              "cursor-pointer uppercase transition-colors duration-300",
+              language === lang ? "text-ink" : "text-ink-3 hover:text-ink-2",
+            )}
+          >
+            {lang}
+          </button>
+        </span>
+      ))}
     </div>
   );
 }
 
 export function Navbar() {
   const { t } = useLanguage();
-  const [activeHref, setActiveHref] = useState("#home");
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const navItems = [
-    { key: "home", label: t.nav.home, href: "#home" },
-    { key: "about", label: t.nav.about, href: "#about" },
-    { key: "experience", label: t.nav.experience, href: "#experience" },
-    { key: "projects", label: t.nav.projects, href: "#projects" },
-    { key: "technologies", label: t.nav.technologies, href: "#technologies" },
+    { label: t.nav.about, href: "#about" },
+    { label: t.nav.experience, href: "#experience" },
+    { label: t.nav.projects, href: "#projects" },
+    { label: t.nav.technologies, href: "#technologies" },
+    { label: t.footer.contact, href: "#contact" },
   ];
 
-  const activeLabel =
-    navItems.find((item) => item.href === activeHref)?.label ?? t.nav.home;
-
   useEffect(() => {
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveHref(`#${entry.target.id}`);
-          }
-        });
-      },
-      { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    href: string,
-  ) => {
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? "hidden" : "";
+  }, [isOpen]);
+
+  const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     setIsOpen(false);
-    // Let the mobile dropdown's collapse render before scrolling, so its
-    // closing height animation can't clip or race the scroll on touch
-    // devices.
     requestAnimationFrame(() => {
-      const element = document.querySelector(href);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
+      document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
     });
   };
 
   return (
-    <motion.header
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm md:w-auto md:max-w-none"
-    >
-      <div className="rounded-lg border-2 border-line bg-surface shadow-xl shadow-black/30 overflow-hidden">
-        {/* Title bar */}
-        <div className="flex items-center gap-2 px-3 py-2 border-b-2 border-line bg-surface-2">
-          <span className="h-2.5 w-2.5 rounded-full border border-ink-3/50" />
-          <span className="h-2.5 w-2.5 rounded-full border border-ink-3/50" />
-          <span className="h-2.5 w-2.5 rounded-full border border-ink-3/50" />
-          <span className="ml-2 font-mono text-[11px] text-ink-3 truncate">
-            ruan@portfolio — zsh
-          </span>
-
-          {/* Mobile menu trigger */}
-          <button
-            onClick={() => setIsOpen((prev) => !prev)}
-            aria-label="Toggle menu"
-            className="md:hidden ml-auto flex items-center gap-1.5 shrink-0 font-mono text-xs text-ink-2"
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div
+        className={cn(
+          "transition-colors duration-500",
+          scrolled || isOpen
+            ? "border-b border-white/[0.08] bg-black/70 backdrop-blur-xl backdrop-saturate-150"
+            : "border-b border-transparent",
+        )}
+      >
+        <nav className="mx-auto flex h-12 max-w-[1080px] items-center justify-between px-6 md:px-8">
+          <a
+            href="#home"
+            onClick={(e) => go(e, "#home")}
+            className="text-sm font-semibold tracking-tight text-ink"
           >
-            {activeLabel}
-            {isOpen ? (
-              <X className="h-3.5 w-3.5" />
-            ) : (
-              <Menu className="h-3.5 w-3.5" />
-            )}
-          </button>
-        </div>
+            Ruan Pereira
+          </a>
 
-        {/* Desktop tabs */}
-        <nav className="hidden md:flex items-center overflow-x-auto">
-          {navItems.map((item) => {
-            const isActive = item.href === activeHref;
-            return (
+          <div className="hidden items-center gap-8 md:flex">
+            {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                onClick={(e) => handleClick(e, item.href)}
-                className={cn(
-                  "relative flex items-center gap-2 px-3.5 py-2.5 font-mono text-xs md:text-sm whitespace-nowrap",
-                  "border-r-2 border-line last:border-r-0 transition-colors duration-200",
-                  isActive
-                    ? "bg-canvas text-ink"
-                    : "text-ink-2 hover:text-ink hover:bg-surface-2",
-                )}
+                onClick={(e) => go(e, item.href)}
+                className="text-xs text-ink-2 transition-colors duration-300 hover:text-ink"
               >
-                <span
-                  className={cn(
-                    "h-1.5 w-1.5 rounded-full transition-colors duration-200",
-                    isActive ? "bg-ink" : "bg-ink-3/60",
-                  )}
-                />
                 {item.label}
-                {isActive && (
-                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-ink" />
-                )}
               </a>
-            );
-          })}
-
-          {/* Language toggle */}
-          <div className="flex items-center pl-3 pr-3.5 border-l-2 border-line shrink-0">
-            <LanguageToggle />
+            ))}
           </div>
-        </nav>
 
-        {/* Mobile dropdown */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="md:hidden overflow-hidden"
+          <div className="hidden items-center gap-5 md:flex">
+            <LanguageToggle />
+            <a
+              href="#contact"
+              onClick={(e) => go(e, "#contact")}
+              className="rounded-full bg-ink px-3.5 py-1 text-xs text-canvas transition-colors duration-300 hover:bg-white"
             >
-              <nav className="flex flex-col">
-                {navItems.map((item) => {
-                  const isActive = item.href === activeHref;
-                  return (
-                    <a
-                      key={item.href}
-                      href={item.href}
-                      onClick={(e) => handleClick(e, item.href)}
-                      className={cn(
-                        "relative flex items-center gap-2 px-4 py-3 font-mono text-sm",
-                        "border-t-2 border-line transition-colors duration-200",
-                        isActive
-                          ? "bg-canvas text-ink"
-                          : "text-ink-2 hover:text-ink hover:bg-surface-2",
-                      )}
-                    >
-                      <span className="text-ink-3">$</span>
-                      cd {item.label.toLowerCase()}
-                      <span
-                        className={cn(
-                          "ml-auto h-1.5 w-1.5 rounded-full transition-colors duration-200",
-                          isActive ? "bg-ink" : "bg-ink-3/60",
-                        )}
-                      />
-                      {isActive && (
-                        <span className="absolute inset-y-0 left-0 w-0.5 bg-ink" />
-                      )}
-                    </a>
-                  );
-                })}
+              {t.footer.contact}
+            </a>
+          </div>
 
-                {/* Language toggle */}
-                <div className="flex items-center justify-between px-4 py-3 border-t-2 border-line">
-                  <span className="font-mono text-sm text-ink-3">
-                    <span className="text-ink-3">$</span> lang
-                  </span>
-                  <LanguageToggle />
-                </div>
-              </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          {/* Two-line hamburger morphing into an X */}
+          <button
+            onClick={() => setIsOpen((v) => !v)}
+            aria-label="Menu"
+            aria-expanded={isOpen}
+            className="relative -mr-2 flex h-10 w-10 cursor-pointer items-center justify-center md:hidden"
+          >
+            <span
+              className={cn(
+                "absolute h-px w-4 bg-ink transition-transform duration-300",
+                isOpen ? "rotate-45" : "-translate-y-[3px]",
+              )}
+            />
+            <span
+              className={cn(
+                "absolute h-px w-4 bg-ink transition-transform duration-300",
+                isOpen ? "-rotate-45" : "translate-y-[3px]",
+              )}
+            />
+          </button>
+        </nav>
       </div>
-    </motion.header>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-x-0 top-12 bottom-0 bg-black/95 backdrop-blur-xl md:hidden"
+          >
+            <nav className="flex flex-col px-10 pt-8">
+              {navItems.map((item, i) => (
+                <motion.a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => go(e, item.href)}
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.04 * i, ease: appleEase }}
+                  className="py-2 text-3xl font-semibold tracking-tight text-ink"
+                >
+                  {item.label}
+                </motion.a>
+              ))}
+              <LanguageToggle className="mt-8 text-sm" />
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 }

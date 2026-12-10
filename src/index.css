@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Ubuntu Sans", "Ubuntu", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Inter", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, monospace;
 
-  /* Surfaces — warm neutral greys */
-  --color-canvas: #1a1917;
-  --color-surface: #222120;
-  --color-surface-2: #2b2a28;
-  --color-line: #373633;
-  --color-line-strong: #4a4844;
+  /* Surfaces — pure black, Apple's dark tiles */
+  --color-canvas: #000000;
+  --color-surface: #161617;
+  --color-surface-2: #1d1d1f;
+  --color-line: #2d2d2f;
+  --color-line-strong: #424245;
 
   /* Text */
-  --color-ink: #f7f6f4;
-  --color-ink-2: #b0ada7;
-  --color-ink-3: #78756f;
+  --color-ink: #f5f5f7;
+  --color-ink-2: #a1a1a6;
+  --color-ink-3: #6e6e73;
 }
 
 @layer base {
@@ -29,49 +30,109 @@
   body {
     @apply bg-canvas text-ink antialiased;
     font-family: var(--font-sans);
-    line-height: 1.7;
+    line-height: 1.5;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: var(--font-mono);
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    line-height: 1.08;
   }
 
-  ::-webkit-scrollbar {
-    @apply w-2;
-  }
-
-  ::-webkit-scrollbar-track {
-    @apply bg-surface;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    @apply bg-line rounded-full;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-line-strong;
+  ::selection {
+    background: rgb(245 245 247 / 0.25);
   }
 }
 
-@keyframes marquee {
+/* Headline fill that fades from white to grey, Apple keynote style */
+@utility text-fade {
+  background: linear-gradient(180deg, #f5f5f7 0%, #a1a1a6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hide scrollbars on horizontal rails */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Hero name: white fading into ice blue, with one slow frost-light sweep
+   passing across on load (and again on hover). */
+@keyframes ice-sweep {
   from {
-    transform: translateX(0);
+    background-position: 160% 0, 0 0;
   }
   to {
-    transform: translateX(-50%);
+    background-position: -60% 0, 0 0;
   }
 }
 
-.animate-marquee {
-  animation: marquee 32s linear infinite;
+@utility text-ice {
+  background-image:
+    linear-gradient(
+      105deg,
+      transparent 38%,
+      rgb(214 236 248 / 0.95) 47%,
+      rgb(164 212 240 / 1) 50%,
+      rgb(214 236 248 / 0.95) 53%,
+      transparent 62%
+    ),
+    linear-gradient(180deg, #f5f5f7 18%, #d4e9f5 70%, #a9d2ec 118%);
+  background-size: 260% 100%, 100% 100%;
+  background-position: -60% 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility animate-ice {
+  animation: ice-sweep 2.8s cubic-bezier(0.45, 0, 0.25, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
+  .animate-ice {
+    animation: none;
+  }
+}
+
+/* Ambient background drift — slow enough to feel alive, not to be noticed */
+@keyframes drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
+  50% { transform: translate(6vw, 5vh) scale(1.12); opacity: 0.7; }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+  50% { transform: translate(-7vw, -6vh) scale(1.08); opacity: 1; }
+}
+@keyframes drift-c {
+  0%, 100% { transform: translate(0, 0) scale(1.05); opacity: 0.9; }
+  50% { transform: translate(5vw, -4vh) scale(0.95); opacity: 0.6; }
+}
+
+@utility animate-drift-a {
+  animation: drift-a 38s ease-in-out infinite;
+}
+@utility animate-drift-b {
+  animation: drift-b 46s ease-in-out infinite;
+}
+@utility animate-drift-c {
+  animation: drift-c 54s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drift-a,
+  .animate-drift-b,
+  .animate-drift-c {
     animation: none;
   }
 }

@@ -1,16 +1,27 @@
 export type Language = "en" | "pt";
 
-export interface ExperienceEntry {
-  company: string;
+export interface ExperienceRole {
   role: string;
   startDate: string; // format: "YYYY-MM"
   endDate: string | null; // null = current
-  location: string;
-  type: string;
-  description: string;
-  details: string[];
-  technologies: string[];
+  mode: string;
+  /** One sentence on the level of responsibility in this role. */
+  scope: string;
+  /** Wrap the part a recruiter should catch in **double asterisks**. */
+  highlights?: string[];
+  /** Grouped by area of work — used for the broader, more senior roles. */
+  groups?: { title: string; items: string[] }[];
+}
+
+export interface ExperienceCompany {
+  company: string;
+  descriptor: string;
   logo: string;
+  location: string;
+  summary: string;
+  badge?: string;
+  roles: ExperienceRole[]; // newest first
+  technologies: string[];
 }
 
 export interface ProjectEntry {
@@ -49,17 +60,23 @@ export interface SiteContent {
     rights: string;
   };
   hero: {
-    greeting: string;
     role: string;
     tagline: string;
     location: string;
     viewProjects: string;
     getInTouch: string;
     yearsExperience: string;
+    current: string;
   };
   about: {
     title: string;
-    paragraphs: string[];
+    hi: string;
+    intro: string[];
+    facts: { label: string; value: string }[];
+    careerLabel: string;
+    growth: { year: string; label: string }[];
+    bringTitle: string;
+    highlights: { title: string; text: string }[];
     viewGithub: string;
     getInTouch: string;
   };
@@ -67,7 +84,7 @@ export interface SiteContent {
     title: string;
     subtitle: string;
     present: string;
-    entries: ExperienceEntry[];
+    companies: ExperienceCompany[];
   };
   projects: {
     title: string;
@@ -89,6 +106,12 @@ export interface SiteContent {
     subtitle: string;
     groups: TechGroup[];
   };
+  contact: {
+    title: string;
+    subtitle: string;
+    copy: string;
+    copied: string;
+  };
 }
 
 export const content: Record<Language, SiteContent> = {
@@ -109,124 +132,192 @@ export const content: Record<Language, SiteContent> = {
       rights: "All rights reserved.",
     },
     hero: {
-      greeting: "Hi, I'm Ruan Pereira.",
       role: "Full Stack Developer",
-      tagline: "Building AI-powered systems and automation platforms.",
+      tagline: "Reliable software, from the database to the interface.",
       location: "Manaus, Brazil",
       viewProjects: "View Projects",
       getInTouch: "Get in touch",
       yearsExperience: "years experience",
+      current: "Currently at Instituto Conecthus",
     },
     about: {
       title: "About me.",
-      paragraphs: [
-        "Full Stack Developer with 5+ years of experience across the software development lifecycle, from requirements gathering and system design to development, deployment, and production support.",
-        "Experienced with TypeScript, Python, and PHP, building enterprise systems, automation platforms, dashboards, industrial solutions, IoT applications, and scalable integrations. I also work with infrastructure and application delivery using Docker, Kubernetes, CI/CD, VPS environments, and production deployment workflows.",
-        "My current focus is Artificial Intelligence applied to software engineering, including AI-assisted development and multi-agent workflows, where specialized agents collaborate on implementation, testing, debugging, code analysis, refactoring, and solution design.",
-        "I'm especially interested in combining software engineering, automation, infrastructure, and AI to accelerate development and build scalable solutions with measurable business impact.",
+      hi: "Hi, I'm Ruan.",
+      intro: [
+        "I'm a full stack developer from Manaus, Brazil. I started as an intern in 2021 and today I'm a mid-level developer at Instituto Conecthus, building web applications, APIs, dashboards, and integrations end to end — whatever the product needs.",
+        "I also build AI features into products — RAG pipelines, embeddings, vector search, and LLM integrations — designed, tested, and running in production like any other part of the system.",
+      ],
+      facts: [
+        { label: "Currently", value: "Mid-level Full Stack · Conecthus" },
+        { label: "Based in", value: "Manaus, Brazil (UTC−4)" },
+        { label: "Main stack", value: "TypeScript · Python · PHP" },
+      ],
+      careerLabel: "Career",
+      growth: [
+        { year: "2021", label: "Intern" },
+        { year: "2023", label: "Junior" },
+        { year: "2025", label: "Mid-level" },
+      ],
+      bringTitle: "What I bring to a team.",
+      highlights: [
+        {
+          title: "Full stack, for real",
+          text: "Front-end in React and TypeScript, back-end in Node.js, Python, and PHP, and the databases behind them.",
+        },
+        {
+          title: "End to end",
+          text: "From requirements with the client to deploy and support — enterprise systems, dashboards, APIs, and integrations like SSO and SAP.",
+        },
+        {
+          title: "AI as engineering",
+          text: "RAG pipelines, embeddings, vector search, and LLM integrations built into real products — with the same rigor as the rest of the stack.",
+        },
+        {
+          title: "Infra & delivery",
+          text: "Docker, Kubernetes, CI/CD, and production deploys on VPS environments.",
+        },
       ],
       viewGithub: "View on GitHub",
       getInTouch: "Get in touch",
     },
     experience: {
-      title: "Experience",
-      subtitle: "My professional journey and contributions at each company.",
+      title: "Experience.",
+      subtitle:
+        "Two companies, four roles — and more responsibility at every step.",
       present: "Present",
-      entries: [
+      companies: [
         {
-          company:
-            "Instituto Conecthus - Tecnologia e Biotecnologia do Amazonas",
-          role: "Mid-Level Full Stack Developer",
-          startDate: "2025-10",
-          endDate: null,
-          location: "Manaus, Amazonas, Brazil",
-          type: "Full-time · Hybrid",
-          description:
-            "Full stack development for Lean Manufacturing and industrial IoT, with a growing focus on AI-powered automation across the company's internal systems.",
-          details: [
-            "Built systems for Lean Manufacturing, optimizing production processes, traceability, and efficiency indicators (OEE, productivity, operational losses) to support client decision-making",
-            "Delivered IoT solutions for the shop floor — operator monitoring via ESD wristbands, access control integration, and real-time operational dashboards",
-            "Designed and integrated AI-powered solutions into enterprise systems: process automation, document generation, intelligent classification, and AI-assisted workflows",
-            "Implemented LLM-based solutions using RAG, embeddings, vector databases, and local AI models to power internal AI services",
-            "Standardized and automated internal IT processes with AI-assisted development workflows, reducing rework and improving team efficiency",
+          company: "Instituto Conecthus",
+          descriptor: "Technology & Biotechnology R&D",
+          logo: "IC",
+          location: "Manaus, AM",
+          summary:
+            "Building enterprise and industrial software for the institute's clients, from requirements to production.",
+          badge: "Promoted to mid-level in 1 year",
+          roles: [
+            {
+              role: "Mid-Level Full Stack Developer",
+              startDate: "2025-10",
+              endDate: null,
+              mode: "Hybrid",
+              scope:
+                "Responsible for end-to-end full stack delivery of production systems for industrial clients — from the conversation with the client to architecture, delivery, and operation.",
+              groups: [
+                {
+                  title: "Product & clients",
+                  items: [
+                    "Turn business needs into systems: **production process tracking, traceability, and efficiency KPIs (OEE, productivity, operational losses)** the client relies on to make decisions.",
+                    "Delivered **real-time operational dashboards** that give management visibility into the shop floor.",
+                  ],
+                },
+                {
+                  title: "Systems & integrations",
+                  items: [
+                    "Designed and shipped **operator monitoring via ESD wristbands**, bringing IoT hardware, access control, and a web application together into one solution.",
+                    "Build front-ends in **React and TypeScript** and services in **Node.js**, with the APIs and integrations that connect the client's systems.",
+                  ],
+                },
+                {
+                  title: "Applied AI",
+                  items: [
+                    "**Designed and integrated AI features into enterprise systems**: document generation, intelligent classification, and process automation.",
+                    "Implemented solutions with **RAG, embeddings, and vector databases**, including **locally hosted models** — no dependency on external APIs.",
+                  ],
+                },
+                {
+                  title: "Process & delivery",
+                  items: [
+                    "**Standardized and automated internal IT processes**, reducing rework and raising the team's efficiency.",
+                    "Ship with **Docker and CI/CD pipelines**, from development environments all the way to production.",
+                  ],
+                },
+              ],
+            },
+            {
+              role: "Junior Full Stack Developer",
+              startDate: "2024-10",
+              endDate: "2025-10",
+              mode: "Hybrid",
+              scope:
+                "Worked across the whole development cycle — requirements, development, delivery, and maintenance — in an agile (Scrum) team focused on continuous delivery.",
+              highlights: [
+                "Implemented **Single Sign-On (SSO)**, unifying authentication across the client's systems — one login for every application.",
+                "Evolved the **purchase approval system** with **automatic purchase order (PO) generation reflected directly in SAP**, removing a manual step.",
+                "Built **APIs and integrations** that automated internal business processes.",
+                "Worked **directly with stakeholders** on requirements gathering and on rolling out improvements.",
+                "Maintained and evolved production systems within **sprints and continuous delivery**.",
+              ],
+            },
           ],
           technologies: [
-            "Docker",
-            "CI/CD",
             "React",
             "TypeScript",
             "Node.js",
+            "Docker",
+            "CI/CD",
             "IoT",
+            "SAP",
             "LLMs",
             "RAG",
             "Vector Databases",
-            "Ollama",
-            "Prompt Engineering",
           ],
-          logo: "IC",
         },
         {
-          company:
-            "Instituto Conecthus - Tecnologia e Biotecnologia do Amazonas",
-          role: "Junior Full Stack Developer",
-          startDate: "2024-10",
-          endDate: "2025-10",
-          location: "Manaus, Amazonas, Brazil",
-          type: "Full-time · Hybrid",
-          description:
-            "Worked across the full software development lifecycle, from requirements gathering to delivery and maintenance, using Scrum and Agile practices with a focus on continuous delivery.",
-          details: [
-            "Implemented Single Sign-On (SSO) for unified authentication across the client's systems",
-            "Improved the purchase approval system, including automatic PO generation reflected in SAP",
-            "Built APIs and integrations to automate internal business processes",
-            "Provided direct technical support for requirements gathering and rollout of improvements",
-          ],
-          technologies: ["React", "TypeScript", "Node.js", "SAP", "APIs"],
-          logo: "IC",
-        },
-        {
-          company: "Salcomp Plc",
-          role: "Junior Full Stack Developer",
-          startDate: "2023-10",
-          endDate: "2024-10",
-          location: "Manaus, Amazonas, Brazil",
-          type: "Full-time · On-site",
-          description:
-            "Worked on the development, integration, and support of industrial systems, with a strong focus on manufacturing processes, traceability, and operational reliability.",
-          details: [
-            "Built computer vision solutions in Python for image validation and MES integration",
-            "Developed asset management with S3-compatible file storage",
-            "Built data integrations and operational dashboards for production visibility",
-            "Created a material inbound/outbound control system with traceability and audit history",
-            "Supported industrial systems for production, rework, routing, and access control",
-          ],
-          technologies: ["Python", "Computer Vision", "S3", "MES", "Dashboards"],
+          company: "Salcomp",
+          descriptor: "Global charger manufacturer",
           logo: "SP",
-        },
-        {
-          company: "Salcomp Plc",
-          role: "Software Engineering Intern",
-          startDate: "2021-04",
-          endDate: "2023-03",
-          location: "Manaus, Amazonas, Brazil",
-          type: "Internship · On-site",
-          description:
-            "Developed and maintained internal web applications, gaining a foundation in relational databases and collaborative software development.",
-          details: [
-            "Built and maintained PHP web applications, including CRUD operations and internal workflows",
-            "Worked with MySQL and SQL Server for data modeling, queries, and integrations",
-            "Used Git and GitHub for version control and collaborative development",
-            "Supported bug fixes and feature improvements based on user feedback",
+          location: "Manaus, AM",
+          summary:
+            "Where I started: from intern to full stack developer, building software for a high-volume production line.",
+          badge: "Intern → Developer",
+          roles: [
+            {
+              role: "Junior Full Stack Developer",
+              startDate: "2023-10",
+              endDate: "2024-10",
+              mode: "On-site",
+              scope:
+                "Developed, integrated, and supported industrial systems for a high-volume factory, focused on manufacturing processes, traceability, and operational reliability.",
+              highlights: [
+                "Built **computer vision solutions in Python** for image validation on the line, **integrated with the MES**.",
+                "Created the **material inbound/outbound control system**, with full traceability and **audit history**.",
+                "Developed **asset management** with **S3-compatible** file storage.",
+                "Built **data integrations and operational dashboards** that gave visibility into production.",
+                "Supported **critical production systems** — rework, routing, and access control — where stability isn't optional.",
+              ],
+            },
+            {
+              role: "Software Engineering Intern",
+              startDate: "2021-04",
+              endDate: "2023-03",
+              mode: "On-site",
+              scope:
+                "My start in professional development: internal web applications, relational databases, and teamwork.",
+              highlights: [
+                "Built and maintained **PHP web applications** — CRUD and internal workflows used across the company.",
+                "Modeled data and wrote queries and integrations on **MySQL and SQL Server**.",
+                "Fixed bugs and shipped improvements **driven by user feedback**.",
+                "Version control and team collaboration with **Git and GitHub**.",
+              ],
+            },
           ],
-          technologies: ["PHP", "MySQL", "SQLServer", "Git", "Github"],
-          logo: "SP",
+          technologies: [
+            "Python",
+            "Computer Vision",
+            "PHP",
+            "MySQL",
+            "SQL Server",
+            "S3",
+            "MES",
+            "Git",
+          ],
         },
       ],
     },
     projects: {
-      title: "Projects",
+      title: "Projects.",
       subtitle:
-        "Take a look at my recent projects, where I use technology to build innovative solutions for real-world challenges, reflecting my passion for development.",
+        "Things I designed, built, and shipped — from AI assistants to industrial systems.",
       featured: "Featured",
       repository: "Repository",
       visitSite: "Visit site",
@@ -337,25 +428,24 @@ export const content: Record<Language, SiteContent> = {
         "I work with a modern stack, focusing on performance, scalability, and robust solutions.",
       groups: [
         {
-          label: "AI & Automation",
+          label: "Frontend",
           items: [
-            { name: "LLMs", highlighted: true },
-            { name: "RAG", highlighted: true },
-            { name: "Vector Databases", highlighted: true },
-            { name: "Ollama", highlighted: true },
-            { name: "OpenAI", highlighted: true },
-            { name: "Gemini", highlighted: true },
-            { name: "Prompt Engineering", highlighted: true },
-            { name: "Multi-Agent Workflows", highlighted: true },
+            { name: "React" },
+            { name: "TypeScript" },
+            { name: "Tailwind CSS" },
+            { name: "Astro" },
           ],
         },
         {
-          label: "Frontend",
-          items: [{ name: "React" }, { name: "TypeScript" }],
-        },
-        {
           label: "Backend",
-          items: [{ name: "Node.js" }, { name: "Python" }, { name: "PHP" }],
+          items: [
+            { name: "Node.js" },
+            { name: "NestJS" },
+            { name: "Fastify" },
+            { name: "Python" },
+            { name: "PHP" },
+            { name: "Prisma" },
+          ],
         },
         {
           label: "Infrastructure & Data",
@@ -370,7 +460,26 @@ export const content: Record<Language, SiteContent> = {
             { name: "S3" },
           ],
         },
+        {
+          label: "AI Engineering",
+          items: [
+            { name: "LLMs" },
+            { name: "RAG" },
+            { name: "Vector Databases" },
+            { name: "Qdrant" },
+            { name: "Ollama" },
+            { name: "OpenAI" },
+            { name: "Gemini" },
+          ],
+        },
       ],
+    },
+    contact: {
+      title: "Let's talk.",
+      subtitle:
+        "Have a role, a project, or a problem worth solving? My inbox is open.",
+      copy: "Copy email",
+      copied: "Copied",
     },
   },
   pt: {
@@ -390,124 +499,192 @@ export const content: Record<Language, SiteContent> = {
       rights: "Todos os direitos reservados.",
     },
     hero: {
-      greeting: "Olá, eu sou o Ruan Pereira.",
       role: "Desenvolvedor Full Stack",
-      tagline: "Construindo sistemas com IA e plataformas de automação.",
+      tagline: "Software confiável, do banco de dados à interface.",
       location: "Manaus, Brasil",
       viewProjects: "Ver Projetos",
       getInTouch: "Entre em contato",
       yearsExperience: "anos de experiência",
+      current: "Atualmente no Instituto Conecthus",
     },
     about: {
       title: "Sobre mim.",
-      paragraphs: [
-        "Desenvolvedor Full Stack com mais de 5 anos de experiência em todo o ciclo de vida de desenvolvimento de software, do levantamento de requisitos e design de sistemas até o desenvolvimento, deploy e suporte em produção.",
-        "Experiência com TypeScript, Python e PHP, construindo sistemas corporativos, plataformas de automação, dashboards, soluções industriais, aplicações IoT e integrações escaláveis. Também trabalho com infraestrutura e entrega de aplicações usando Docker, Kubernetes, CI/CD, ambientes VPS e fluxos de deploy em produção.",
-        "Meu foco atual é Inteligência Artificial aplicada à engenharia de software, incluindo desenvolvimento assistido por IA e fluxos multi-agente, onde agentes especializados colaboram em implementação, testes, debug, análise de código, refatoração e design de soluções.",
-        "Tenho interesse especial em combinar engenharia de software, automação, infraestrutura e IA para acelerar o desenvolvimento e construir soluções escaláveis com impacto real no negócio.",
+      hi: "Oi, eu sou o Ruan.",
+      intro: [
+        "Sou desenvolvedor full stack em Manaus. Comecei como estagiário em 2021 e hoje sou pleno no Instituto Conecthus, construindo aplicações web, APIs, dashboards e integrações de ponta a ponta — o que o produto precisar.",
+        "Também construo funcionalidades de IA dentro dos produtos — pipelines de RAG, embeddings, busca vetorial e integração com LLMs — projetadas, testadas e rodando em produção como qualquer outra parte do sistema.",
+      ],
+      facts: [
+        { label: "Atualmente", value: "Full Stack Pleno · Conecthus" },
+        { label: "Base", value: "Manaus, Brasil (UTC−4)" },
+        { label: "Stack principal", value: "TypeScript · Python · PHP" },
+      ],
+      careerLabel: "Carreira",
+      growth: [
+        { year: "2021", label: "Estagiário" },
+        { year: "2023", label: "Júnior" },
+        { year: "2025", label: "Pleno" },
+      ],
+      bringTitle: "O que eu levo pra um time.",
+      highlights: [
+        {
+          title: "Full stack de verdade",
+          text: "Front-end em React e TypeScript, back-end em Node.js, Python e PHP, e os bancos de dados por trás.",
+        },
+        {
+          title: "Ponta a ponta",
+          text: "Do requisito com o cliente ao deploy e suporte — sistemas corporativos, dashboards, APIs e integrações como SSO e SAP.",
+        },
+        {
+          title: "IA como engenharia",
+          text: "Pipelines de RAG, embeddings, busca vetorial e integração com LLMs dentro de produtos reais — com o mesmo rigor do resto da stack.",
+        },
+        {
+          title: "Infra e entrega",
+          text: "Docker, Kubernetes, CI/CD e deploy em produção em ambientes VPS.",
+        },
       ],
       viewGithub: "Ver no GitHub",
       getInTouch: "Entre em contato",
     },
     experience: {
-      title: "Experiência",
-      subtitle: "Minha trajetória profissional e contribuições em cada empresa.",
+      title: "Experiência.",
+      subtitle:
+        "Duas empresas, quatro cargos — e mais responsabilidade a cada passo.",
       present: "Atual",
-      entries: [
+      companies: [
         {
-          company:
-            "Instituto Conecthus - Tecnologia e Biotecnologia do Amazonas",
-          role: "Desenvolvedor Full Stack Pleno",
-          startDate: "2025-10",
-          endDate: null,
-          location: "Manaus, Amazonas, Brasil",
-          type: "Tempo integral · Híbrido",
-          description:
-            "Desenvolvimento full stack para Lean Manufacturing e IoT industrial, com foco crescente em automação com IA nos sistemas internos da empresa.",
-          details: [
-            "Construção de sistemas para Lean Manufacturing, otimizando processos produtivos, rastreabilidade e indicadores de eficiência (OEE, produtividade, perdas operacionais) para apoiar a tomada de decisão do cliente",
-            "Entrega de soluções de IoT para o chão de fábrica — monitoramento de operadores via pulseiras ESD, integração com controle de acesso e dashboards operacionais em tempo real",
-            "Design e integração de soluções com IA em sistemas corporativos: automação de processos, geração de documentos, classificação inteligente e fluxos assistidos por IA",
-            "Implementação de soluções baseadas em LLMs usando RAG, embeddings, bancos vetoriais e modelos de IA locais para serviços internos de IA",
-            "Padronização e automação de processos internos de TI com fluxos de desenvolvimento assistidos por IA, reduzindo retrabalho e aumentando a eficiência do time",
+          company: "Instituto Conecthus",
+          descriptor: "P&D em Tecnologia e Biotecnologia",
+          logo: "IC",
+          location: "Manaus, AM",
+          summary:
+            "Construindo software corporativo e industrial para os clientes do instituto, do requisito à produção.",
+          badge: "Promovido a pleno em 1 ano",
+          roles: [
+            {
+              role: "Desenvolvedor Full Stack Pleno",
+              startDate: "2025-10",
+              endDate: null,
+              mode: "Híbrido",
+              scope:
+                "Responsável pelo desenvolvimento full stack ponta a ponta de sistemas em produção para clientes industriais — da conversa com o cliente à arquitetura, entrega e operação.",
+              groups: [
+                {
+                  title: "Produto e clientes",
+                  items: [
+                    "Traduzo necessidades do negócio em sistemas: **acompanhamento de processos produtivos, rastreabilidade e indicadores de eficiência (OEE, produtividade, perdas operacionais)** que o cliente usa pra tomar decisão.",
+                    "Entreguei **dashboards operacionais em tempo real** que dão à gestão visibilidade do chão de fábrica.",
+                  ],
+                },
+                {
+                  title: "Sistemas e integrações",
+                  items: [
+                    "Projetei e entreguei o **monitoramento de operadores via pulseiras ESD**, unindo hardware IoT, controle de acesso e aplicação web numa solução só.",
+                    "Construo front-ends em **React e TypeScript** e serviços em **Node.js**, com as APIs e integrações que conectam os sistemas do cliente.",
+                  ],
+                },
+                {
+                  title: "IA aplicada",
+                  items: [
+                    "**Projetei e integrei funcionalidades de IA em sistemas corporativos**: geração de documentos, classificação inteligente e automação de processos.",
+                    "Implementei soluções com **RAG, embeddings e bancos vetoriais**, incluindo **modelos rodando localmente** — sem depender de API externa.",
+                  ],
+                },
+                {
+                  title: "Processo e entrega",
+                  items: [
+                    "**Padronizei e automatizei processos internos de TI**, reduzindo retrabalho e aumentando a eficiência do time.",
+                    "Entrego com **Docker e pipelines de CI/CD**, do ambiente de desenvolvimento até a produção.",
+                  ],
+                },
+              ],
+            },
+            {
+              role: "Desenvolvedor Full Stack Júnior",
+              startDate: "2024-10",
+              endDate: "2025-10",
+              mode: "Híbrido",
+              scope:
+                "Atuei em todo o ciclo de desenvolvimento — requisitos, desenvolvimento, entrega e manutenção — num time ágil (Scrum) focado em entrega contínua.",
+              highlights: [
+                "Implementei **Single Sign-On (SSO)**, unificando a autenticação entre os sistemas do cliente — um login pra todas as aplicações.",
+                "Evoluí o **sistema de aprovação de compras** com **geração automática de pedidos de compra (PO) refletida direto no SAP**, eliminando uma etapa manual.",
+                "Construí **APIs e integrações** que automatizaram processos internos do negócio.",
+                "Trabalhei **direto com os stakeholders** no levantamento de requisitos e na implantação das melhorias.",
+                "Mantive e evoluí sistemas em produção dentro de **sprints com entrega contínua**.",
+              ],
+            },
           ],
           technologies: [
-            "Docker",
-            "CI/CD",
             "React",
             "TypeScript",
             "Node.js",
+            "Docker",
+            "CI/CD",
             "IoT",
+            "SAP",
             "LLMs",
             "RAG",
             "Bancos Vetoriais",
-            "Ollama",
-            "Engenharia de Prompt",
           ],
-          logo: "IC",
         },
         {
-          company:
-            "Instituto Conecthus - Tecnologia e Biotecnologia do Amazonas",
-          role: "Desenvolvedor Full Stack Júnior",
-          startDate: "2024-10",
-          endDate: "2025-10",
-          location: "Manaus, Amazonas, Brasil",
-          type: "Tempo integral · Híbrido",
-          description:
-            "Atuação em todo o ciclo de desenvolvimento de software, do levantamento de requisitos à entrega e manutenção, com Scrum e práticas ágeis focadas em entrega contínua.",
-          details: [
-            "Implementação de Single Sign-On (SSO) para autenticação unificada entre os sistemas do cliente",
-            "Melhoria do sistema de aprovação de compras, incluindo geração automática de pedidos de compra (POs) refletidos no SAP",
-            "Construção de APIs e integrações para automatizar processos internos do negócio",
-            "Suporte técnico direto para levantamento de requisitos e implantação de melhorias",
-          ],
-          technologies: ["React", "TypeScript", "Node.js", "SAP", "APIs"],
-          logo: "IC",
-        },
-        {
-          company: "Salcomp Plc",
-          role: "Desenvolvedor Full Stack Júnior",
-          startDate: "2023-10",
-          endDate: "2024-10",
-          location: "Manaus, Amazonas, Brasil",
-          type: "Tempo integral · Presencial",
-          description:
-            "Atuação no desenvolvimento, integração e suporte de sistemas industriais, com forte foco em processos de manufatura, rastreabilidade e confiabilidade operacional.",
-          details: [
-            "Construção de soluções de visão computacional em Python para validação de imagens e integração com o MES",
-            "Desenvolvimento de gestão de ativos com armazenamento de arquivos compatível com S3",
-            "Construção de integrações de dados e dashboards operacionais para visibilidade da produção",
-            "Criação de um sistema de controle de entrada/saída de materiais com rastreabilidade e histórico de auditoria",
-            "Suporte a sistemas industriais de produção, retrabalho, roteamento e controle de acesso",
-          ],
-          technologies: ["Python", "Visão Computacional", "S3", "MES", "Dashboards"],
+          company: "Salcomp",
+          descriptor: "Fabricante global de carregadores",
           logo: "SP",
-        },
-        {
-          company: "Salcomp Plc",
-          role: "Estagiário de Engenharia de Software",
-          startDate: "2021-04",
-          endDate: "2023-03",
-          location: "Manaus, Amazonas, Brasil",
-          type: "Estágio · Presencial",
-          description:
-            "Desenvolvimento e manutenção de aplicações web internas, construindo uma base sólida em bancos de dados relacionais e desenvolvimento colaborativo.",
-          details: [
-            "Construção e manutenção de aplicações web em PHP, incluindo operações CRUD e fluxos internos",
-            "Trabalho com MySQL e SQL Server para modelagem de dados, consultas e integrações",
-            "Uso de Git e GitHub para controle de versão e desenvolvimento colaborativo",
-            "Suporte em correções de bugs e melhorias de funcionalidades a partir do feedback dos usuários",
+          location: "Manaus, AM",
+          summary:
+            "Onde comecei: de estagiário a desenvolvedor full stack, construindo software pra uma linha de produção de alto volume.",
+          badge: "Estagiário → Desenvolvedor",
+          roles: [
+            {
+              role: "Desenvolvedor Full Stack Júnior",
+              startDate: "2023-10",
+              endDate: "2024-10",
+              mode: "Presencial",
+              scope:
+                "Desenvolvimento, integração e suporte de sistemas industriais de uma fábrica de alto volume, com foco em processos de manufatura, rastreabilidade e confiabilidade operacional.",
+              highlights: [
+                "Construí soluções de **visão computacional em Python** pra validação de imagens na linha, **integradas ao MES**.",
+                "Criei o **sistema de controle de entrada/saída de materiais**, com rastreabilidade e **histórico de auditoria** completos.",
+                "Desenvolvi a **gestão de ativos** com armazenamento de arquivos **compatível com S3**.",
+                "Construí **integrações de dados e dashboards operacionais** que deram visibilidade da produção.",
+                "Sustentei **sistemas críticos de produção** — retrabalho, roteamento e controle de acesso — onde estabilidade não é opcional.",
+              ],
+            },
+            {
+              role: "Estagiário de Engenharia de Software",
+              startDate: "2021-04",
+              endDate: "2023-03",
+              mode: "Presencial",
+              scope:
+                "Meu início no desenvolvimento profissional: aplicações web internas, bancos relacionais e trabalho em equipe.",
+              highlights: [
+                "Construí e mantive **aplicações web em PHP** — CRUD e fluxos internos usados pela empresa.",
+                "Modelei dados e escrevi consultas e integrações em **MySQL e SQL Server**.",
+                "Corrigi bugs e entreguei melhorias **a partir do feedback dos usuários**.",
+                "Versionamento e colaboração em time com **Git e GitHub**.",
+              ],
+            },
           ],
-          technologies: ["PHP", "MySQL", "SQLServer", "Git", "Github"],
-          logo: "SP",
+          technologies: [
+            "Python",
+            "Visão Computacional",
+            "PHP",
+            "MySQL",
+            "SQL Server",
+            "S3",
+            "MES",
+            "Git",
+          ],
         },
       ],
     },
     projects: {
-      title: "Projetos",
+      title: "Projetos.",
       subtitle:
-        "Confira meus projetos recentes, onde uso tecnologia para construir soluções inovadoras para desafios reais, refletindo minha paixão por desenvolvimento.",
+        "Coisas que eu projetei, construí e coloquei no ar — de assistentes com IA a sistemas industriais.",
       featured: "Destaque",
       repository: "Repositório",
       visitSite: "Visitar site",
@@ -618,25 +795,24 @@ export const content: Record<Language, SiteContent> = {
         "Trabalho com uma stack moderna, focando em performance, escalabilidade e soluções robustas.",
       groups: [
         {
-          label: "IA & Automação",
+          label: "Frontend",
           items: [
-            { name: "LLMs", highlighted: true },
-            { name: "RAG", highlighted: true },
-            { name: "Bancos Vetoriais", highlighted: true },
-            { name: "Ollama", highlighted: true },
-            { name: "OpenAI", highlighted: true },
-            { name: "Gemini", highlighted: true },
-            { name: "Engenharia de Prompt", highlighted: true },
-            { name: "Fluxos Multi-Agente", highlighted: true },
+            { name: "React" },
+            { name: "TypeScript" },
+            { name: "Tailwind CSS" },
+            { name: "Astro" },
           ],
         },
         {
-          label: "Frontend",
-          items: [{ name: "React" }, { name: "TypeScript" }],
-        },
-        {
           label: "Backend",
-          items: [{ name: "Node.js" }, { name: "Python" }, { name: "PHP" }],
+          items: [
+            { name: "Node.js" },
+            { name: "NestJS" },
+            { name: "Fastify" },
+            { name: "Python" },
+            { name: "PHP" },
+            { name: "Prisma" },
+          ],
         },
         {
           label: "Infraestrutura & Dados",
@@ -651,7 +827,26 @@ export const content: Record<Language, SiteContent> = {
             { name: "S3" },
           ],
         },
+        {
+          label: "Engenharia de IA",
+          items: [
+            { name: "LLMs" },
+            { name: "RAG" },
+            { name: "Bancos Vetoriais" },
+            { name: "Qdrant" },
+            { name: "Ollama" },
+            { name: "OpenAI" },
+            { name: "Gemini" },
+          ],
+        },
       ],
+    },
+    contact: {
+      title: "Vamos conversar.",
+      subtitle:
+        "Tem uma vaga, um projeto ou um problema que vale resolver? Minha caixa de entrada está aberta.",
+      copy: "Copiar e-mail",
+      copied: "Copiado",
     },
   },
 };

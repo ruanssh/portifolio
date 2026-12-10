@@ -1,6 +1,4 @@
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { smoothEase } from "@/lib/motion";
 import type { ReactNode } from "react";
 
 interface SectionProps {
@@ -11,15 +9,11 @@ interface SectionProps {
 
 export function Section({ id, className, children }: SectionProps) {
   return (
-    <motion.section
+    <section
       id={id}
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.7, ease: smoothEase }}
-      className={cn("py-16 md:py-24 scroll-mt-28", className)}
+      className={cn("py-20 md:py-28 scroll-mt-12", className)}
     >
       {children}
-    </motion.section>
+    </section>
   );
 }

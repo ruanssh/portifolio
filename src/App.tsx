@@ -1,26 +1,25 @@
 import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { AmbientBackground } from "@/components/layout/AmbientBackground";
 import { Home } from "@/pages/Home";
 import { About } from "@/pages/About";
 import { Experience } from "@/pages/Experience";
 import { Projects } from "@/pages/Projects";
 import { Technologies } from "@/pages/Technologies";
-import { Footer } from "@/components/layout/Footer";
-import { SectionDivider } from "@/components/layout/SectionDivider";
+import { Contact } from "@/pages/Contact";
 
 function App() {
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen">
+      <AmbientBackground />
       <Navbar />
       <main>
         <Home />
-        <SectionDivider />
         <About />
-        <SectionDivider />
         <Experience />
-        <SectionDivider />
         <Projects />
-        <SectionDivider />
         <Technologies />
+        <Contact />
       </main>
       <Footer />
     </div>

@@ -1,29 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import type { MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import {
   AnimatePresence,
   animate,
   motion,
-  useMotionTemplate,
   useMotionValue,
   useMotionValueEvent,
-  useTransform,
 } from "framer-motion";
-import { smoothEase } from "@/lib/motion";
+import { appleEase } from "@/lib/motion";
 import {
   ArrowUpRight,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Github,
   ImageOff,
   Lock,
-  Star,
   X,
 } from "lucide-react";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
+import { SectionHeader } from "@/components/layout/SectionHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,12 +42,11 @@ const trackVariants = {
 };
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 48, scale: 0.94 },
+  hidden: { opacity: 0, y: 32 },
   visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { duration: 0.8, ease: smoothEase },
+    transition: { duration: 1.1, ease: appleEase },
   },
 };
 
@@ -68,11 +63,6 @@ function WindowFrame({
 }) {
   return (
     <div className="overflow-hidden bg-surface-2">
-      <div className="flex items-center gap-1.5 border-b border-line bg-surface px-3 py-2">
-        <span className="h-2 w-2 rounded-full bg-line-strong" />
-        <span className="h-2 w-2 rounded-full bg-line-strong" />
-        <span className="h-2 w-2 rounded-full bg-line-strong" />
-      </div>
       <div className="aspect-[16/10] overflow-hidden">
         {src ? (
           <img
@@ -103,16 +93,6 @@ function ProjectCard({
   labels: Labels;
   onOpen: () => void;
 }) {
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const spotlight = useMotionTemplate`radial-gradient(320px circle at ${mouseX}px ${mouseY}px, rgba(255,255,255,0.09), transparent 70%)`;
-
-  const handleMouseMove = (event: ReactMouseEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    mouseX.set(event.clientX - rect.left);
-    mouseY.set(event.clientY - rect.top);
-  };
-
   const extraTech = project.technologies.length - CARD_TECH_LIMIT;
 
   return (
@@ -132,60 +112,33 @@ function ProjectCard({
             onOpen();
           }
         }}
-        onMouseMove={handleMouseMove}
-        whileHover={{ y: -8 }}
-        transition={{ type: "spring", stiffness: 300, damping: 24 }}
-        className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-300 hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+        transition={{ type: "spring", stiffness: 260, damping: 32 }}
+        className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[28px] bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
       >
-        <motion.div
-          aria-hidden
-          style={{ background: spotlight }}
-          className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        />
-
-        <div className="relative">
-          <WindowFrame
-            src={project.image}
-            alt={project.title}
-            noPreview={labels.noPreview}
-            imageClassName="transition-transform duration-700 ease-out group-hover:scale-105"
-          />
-          {project.featured && (
-            <div className="absolute right-3 top-0 flex h-6 items-center gap-1.5 font-mono text-[11px] font-medium text-ink-2">
-              <Star className="h-3 w-3 fill-ink-2" />
-              {labels.featured}
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-1 flex-col p-6">
+        <div className="flex flex-1 flex-col p-8 pb-6">
           {project.category && (
-            <span className="mb-2 block font-mono text-xs font-medium uppercase tracking-wider text-ink-3">
+            <span className="mb-2 block text-sm font-semibold text-ink-3">
               {project.category}
             </span>
           )}
-          <h3 className="mb-3 text-2xl font-bold tracking-tight text-ink">
+          <h3 className="mb-3 text-[28px] tracking-[-0.025em] text-ink">
             {project.title}
           </h3>
           {project.description && (
-            <p className="mb-5 line-clamp-2 text-sm leading-relaxed text-ink-2">
+            <p className="mb-6 line-clamp-3 leading-relaxed text-ink-2">
               {project.description}
             </p>
           )}
 
-          <div className="mb-6 flex flex-wrap gap-2">
-            {project.technologies.slice(0, CARD_TECH_LIMIT).map((tech) => (
-              <Badge key={tech} variant="default">
-                {tech}
-              </Badge>
-            ))}
-            {extraTech > 0 && <Badge variant="secondary">+{extraTech}</Badge>}
-          </div>
+          <p className="mb-6 text-sm text-ink-3">
+            {project.technologies.slice(0, CARD_TECH_LIMIT).join(" · ")}
+            {extraTech > 0 && ` · +${extraTech}`}
+          </p>
 
-          <div className="mt-auto flex items-center justify-between border-t border-line pt-4 font-mono text-sm">
-            <span className="flex items-center gap-1.5 text-ink-2 transition-colors duration-300 group-hover:text-ink">
+          <div className="mt-auto flex items-center justify-between text-[15px]">
+            <span className="flex items-center text-ink transition-colors duration-300 group-hover:text-ink-2">
               {labels.viewDetails}
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <ChevronRight className="ml-0.5 h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
             </span>
             {!project.repoUrl && project.confidential && (
               <span className="flex items-center gap-1.5 text-xs text-ink-3">
@@ -194,6 +147,15 @@ function ProjectCard({
               </span>
             )}
           </div>
+        </div>
+
+        <div className="mx-8 mb-8 overflow-hidden rounded-2xl">
+          <WindowFrame
+            src={project.image}
+            alt={project.title}
+            noPreview={labels.noPreview}
+            imageClassName="transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
+          />
         </div>
       </motion.div>
     </motion.div>
@@ -235,7 +197,7 @@ function ProjectDetail({
         exit={{ opacity: 0 }}
         transition={{ duration: 0.3 }}
         onClick={onClose}
-        className="absolute inset-0 bg-canvas/80 backdrop-blur-md"
+        className="absolute inset-0 bg-black/70 backdrop-blur-xl"
       />
 
       <motion.div
@@ -244,27 +206,27 @@ function ProjectDetail({
         aria-modal="true"
         aria-label={project.title}
         transition={{ type: "spring", stiffness: 260, damping: 30 }}
-        className="relative max-h-full w-full max-w-5xl overflow-y-auto rounded-2xl border border-line-strong bg-surface shadow-2xl"
+        className="relative max-h-full w-full max-w-5xl overflow-y-auto rounded-[28px] bg-surface shadow-2xl"
       >
         <Button
           variant="secondary"
           size="icon"
           aria-label={labels.close}
           onClick={onClose}
-          className="absolute right-4 top-4 z-10 h-9 w-9 rounded-lg border border-line-strong bg-canvas/80 backdrop-blur"
+          className="absolute right-4 top-4 z-10 h-9 w-9 rounded-full bg-surface-2/90 backdrop-blur"
         >
           <X className="h-4 w-4" />
         </Button>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr]">
-          <div className="border-b border-line lg:border-b-0 lg:border-r">
+          <div className="p-4 lg:p-6 lg:pr-0">
             <WindowFrame
               src={shots[shot]}
               alt={project.title}
               noPreview={labels.noPreview}
             />
             {shots.length > 1 && (
-              <div className="flex gap-3 border-t border-line p-4">
+              <div className="flex gap-3 pt-4">
                 {shots.map((src, index) => (
                   <button
                     key={src}
@@ -272,7 +234,7 @@ function ProjectDetail({
                     aria-label={`${project.title} ${index + 1}`}
                     aria-current={index === shot}
                     onClick={() => setShot(index)}
-                    className={`aspect-[16/10] w-24 cursor-pointer overflow-hidden rounded-lg border transition-all duration-200 ${
+                    className={`aspect-[16/10] w-24 cursor-pointer overflow-hidden rounded-xl border transition-all duration-300 ${
                       index === shot
                         ? "border-ink"
                         : "border-line opacity-50 hover:opacity-100"
@@ -293,15 +255,15 @@ function ProjectDetail({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, delay: 0.15, ease: smoothEase }}
+            transition={{ duration: 0.5, delay: 0.15, ease: appleEase }}
             className="p-6 sm:p-8"
           >
             {project.category && (
-              <span className="mb-3 block font-mono text-xs font-medium uppercase tracking-wider text-ink-3">
+              <span className="mb-3 block text-sm font-semibold text-ink-3">
                 {project.category}
               </span>
             )}
-            <h3 className="mb-4 pr-10 text-3xl font-bold tracking-tight text-ink">
+            <h3 className="mb-4 pr-10 text-4xl tracking-[-0.03em] text-ink">
               {project.title}
             </h3>
             {project.description && (
@@ -315,9 +277,9 @@ function ProjectDetail({
                 {project.highlights.map((highlight) => (
                   <li
                     key={highlight}
-                    className="flex items-start gap-2 text-sm text-ink-2"
+                    className="flex items-start gap-3 text-[15px] text-ink-2"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-ink-2" />
+                    <span className="mt-[0.6em] h-1 w-1 flex-shrink-0 rounded-full bg-ink-3" />
                     <span>{highlight}</span>
                   </li>
                 ))}
@@ -326,7 +288,7 @@ function ProjectDetail({
 
             <div className="mb-6 flex flex-wrap gap-2">
               {project.technologies.map((tech) => (
-                <Badge key={tech} variant="default">
+                <Badge key={tech} variant="secondary">
                   {tech}
                 </Badge>
               ))}
@@ -422,11 +384,6 @@ export function Projects() {
     );
   });
 
-  const progress = useTransform(x, (latest) =>
-    maxScroll > 0 ? Math.min(1, Math.max(0, -latest / maxScroll)) : 0,
-  );
-  const progressLeft = useTransform(progress, (value) => `${value * 70}%`);
-
   const getStep = () => {
     const card = trackRef.current?.firstElementChild;
     return (card?.clientWidth ?? 360) + TRACK_GAP;
@@ -446,47 +403,15 @@ export function Projects() {
 
   return (
     <Section id="projects">
-      <Container className="max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, ease: smoothEase }}
-          className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
-        >
-          <div>
-            <p className="font-mono text-sm text-ink-3 mb-4">$ ls ~/projects</p>
-            <h2 className="text-3xl md:text-4xl font-bold text-ink mb-4">
-              {labels.title}
-            </h2>
-            <p className="text-ink-2 max-w-2xl">{labels.subtitle}</p>
-          </div>
+      <Container>
+        <SectionHeader
+          eyebrow={t.nav.projects}
+          title={labels.title}
+          subtitle={labels.subtitle}
+          className="mb-12 md:mb-16"
+        />
 
-          {canScroll && (
-            <div className="flex flex-shrink-0 items-center gap-3">
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label={labels.previous}
-                disabled={edges.start}
-                onClick={() => slide(-1)}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label={labels.next}
-                disabled={edges.end}
-                onClick={() => slide(1)}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-          )}
-        </motion.div>
-
-        <div ref={viewportRef} className="overflow-hidden py-4">
+        <div ref={viewportRef} className="overflow-hidden">
           <motion.div
             ref={trackRef}
             style={{ x, gap: TRACK_GAP }}
@@ -525,11 +450,25 @@ export function Projects() {
         </div>
 
         {canScroll && (
-          <div className="relative mt-6 h-px w-full bg-line">
-            <motion.div
-              style={{ left: progressLeft }}
-              className="absolute -top-px h-[3px] w-[30%] rounded-full bg-ink"
-            />
+          <div className="mt-6 flex justify-end gap-3">
+            <button
+              type="button"
+              aria-label={labels.previous}
+              disabled={edges.start}
+              onClick={() => slide(-1)}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-surface-2 text-ink transition-colors duration-300 hover:bg-line disabled:cursor-default disabled:opacity-35"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              aria-label={labels.next}
+              disabled={edges.end}
+              onClick={() => slide(1)}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-surface-2 text-ink transition-colors duration-300 hover:bg-line disabled:cursor-default disabled:opacity-35"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
           </div>
         )}
       </Container>

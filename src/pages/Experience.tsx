@@ -1,216 +1,240 @@
-import { motion } from "framer-motion";
-import { smoothEase } from "@/lib/motion";
+import { Fragment } from "react";
+import { cn } from "@/lib/utils";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
-import { Badge } from "@/components/ui/badge";
-import { Briefcase, MapPin, Calendar } from "lucide-react";
+import { SectionHeader } from "@/components/layout/SectionHeader";
+import { Reveal } from "@/components/layout/Reveal";
 import { useLanguage } from "@/context/LanguageContext";
-import type { ExperienceEntry } from "@/i18n/content";
+import type { ExperienceCompany, Language } from "@/i18n/content";
 
-// Calculates the duration between two dates
-function calculateDuration(start: string, end: string | null): string {
-  const startDate = new Date(start + "-01");
-  const endDate = end ? new Date(end + "-01") : new Date();
+const ICE = "#a9d2ec";
 
-  const years = endDate.getFullYear() - startDate.getFullYear();
-  const months = endDate.getMonth() - startDate.getMonth();
+const units = {
+  en: { y: ["yr", "yrs"], m: ["mo", "mos"] },
+  pt: { y: ["ano", "anos"], m: ["mês", "meses"] },
+} as const;
 
-  let totalMonths = years * 12 + months;
-  if (totalMonths < 0) totalMonths = 0;
-
-  const finalYears = Math.floor(totalMonths / 12);
-  const finalMonths = totalMonths % 12;
-
-  if (finalYears === 0 && finalMonths === 0) return "1 month";
-  if (finalYears === 0)
-    return `${finalMonths} ${finalMonths === 1 ? "month" : "months"}`;
-  if (finalMonths === 0)
-    return `${finalYears} ${finalYears === 1 ? "year" : "years"}`;
-  return `${finalYears} ${finalYears === 1 ? "year" : "years"} ${finalMonths} ${finalMonths === 1 ? "month" : "months"}`;
+function duration(start: string, end: string | null, lang: Language) {
+  const a = new Date(start + "-01");
+  const b = end ? new Date(end + "-01") : new Date();
+  const total = Math.max(
+    1,
+    (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(),
+  );
+  const y = Math.floor(total / 12);
+  const m = total % 12;
+  const u = units[lang];
+  return [
+    y ? `${y} ${u.y[y === 1 ? 0 : 1]}` : "",
+    m ? `${m} ${u.m[m === 1 ? 0 : 1]}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
-// Formats the period range
-function formatPeriod(start: string, end: string | null): string {
-  const months = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
-
-  const startDate = new Date(start + "-01");
-  const startMonth = months[startDate.getMonth()];
-  const startYear = startDate.getFullYear();
-
-  if (!end) {
-    return `${startMonth} ${startYear} — Present`;
-  }
-
-  const endDate = new Date(end + "-01");
-  const endMonth = months[endDate.getMonth()];
-  const endYear = endDate.getFullYear();
-
-  return `${startMonth} ${startYear} — ${endMonth} ${endYear}`;
+function month(date: string, lang: Language) {
+  return new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : "en-US", {
+    month: "short",
+    year: "numeric",
+  })
+    .format(new Date(date + "-02"))
+    .replace(".", "")
+    .replace(" de ", " ");
 }
 
-function ExperienceCard({
+/** Renders "**bold**" segments as emphasised text so key wins stand out. */
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
+        i % 2 ? (
+          <strong key={i} className="font-medium text-ink">
+            {part}
+          </strong>
+        ) : (
+          <Fragment key={i}>{part}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+function Bullets({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-3">
+      {items.map((item) => (
+        <li
+          key={item}
+          className="flex gap-3 text-[15px] leading-relaxed text-ink-2 md:text-base"
+        >
+          <span className="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-ink-3" />
+          <span>
+            <Rich text={item} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CompanyCard({
   item,
-  index,
-  isLast,
-  presentLabel,
+  present,
+  lang,
 }: {
-  item: ExperienceEntry;
-  index: number;
-  isLast: boolean;
-  presentLabel: string;
+  item: ExperienceCompany;
+  present: string;
+  lang: Language;
 }) {
-  const period = formatPeriod(item.startDate, item.endDate);
-  const duration = calculateDuration(item.startDate, item.endDate);
-  const isCurrent = item.endDate === null;
-  const startYear = new Date(item.startDate + "-01").getFullYear();
-  const endLabel = isCurrent
-    ? presentLabel
-    : new Date(item.endDate + "-01").getFullYear();
+  const first = item.roles[item.roles.length - 1];
+  const latest = item.roles[0];
+  const isCurrent = latest.endDate === null;
+  const range = `${month(first.startDate, lang)} – ${
+    latest.endDate ? month(latest.endDate, lang) : present
+  }`;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.12, ease: smoothEase }}
-      className={`grid grid-cols-[auto_1fr] md:grid-cols-[140px_1fr] gap-6 md:gap-10 pb-12 ${
-        isLast ? "" : "border-b border-line"
-      }`}
-    >
-      {/* Year marker */}
-      <div className="relative">
-        <p className="font-mono text-3xl md:text-4xl font-bold text-ink leading-none">
-          {startYear}
-        </p>
-        <p
-          className={`font-mono text-sm mt-1 ${
-            isCurrent ? "text-ink font-medium" : "text-ink-3"
-          }`}
-        >
-          — {endLabel}
-        </p>
-      </div>
-
-      {/* Content */}
-      <div className="space-y-4 pt-1">
-        {/* Company Header */}
-        <div className="flex items-start gap-4">
-          {/* Company Logo */}
-          <div className="flex-shrink-0 w-14 h-14 rounded-lg bg-surface-2 flex items-center justify-center text-ink-2 font-bold text-lg">
+    <Reveal className="rounded-[28px] bg-surface p-7 md:p-12">
+      {/* Company header */}
+      <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+        <div className="flex items-center gap-5">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-lg font-semibold text-ink">
             {item.logo}
           </div>
-
-          {/* Company Info */}
-          <div className="flex-1">
-            <h3 className="text-lg font-semibold text-ink">
+          <div>
+            <h3 className="text-3xl tracking-[-0.03em] text-ink md:text-4xl">
               {item.company}
             </h3>
-            <p className="text-ink-2 text-sm">{item.type}</p>
+            <p className="mt-1 text-ink-3">
+              {item.descriptor} · {item.location}
+            </p>
           </div>
         </div>
 
-        {/* Role Section */}
-        <div className="space-y-2">
-          <h4 className="text-lg font-medium text-ink">{item.role}</h4>
-
-          {/* Period and Location */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-3">
-            <div className="flex items-center gap-1">
-              <Calendar className="h-4 w-4" />
-              <span>
-                {period} · {duration}
-              </span>
-            </div>
-            <div className="flex items-center gap-1">
-              <MapPin className="h-4 w-4" />
-              <span>{item.location}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Description */}
-        <p className="text-ink-2 text-sm leading-relaxed">
-          {item.description}
-        </p>
-
-        {/* Details List */}
-        <ul className="space-y-1.5">
-          {item.details.map((detail, idx) => (
-            <li
-              key={idx}
-              className="flex items-start gap-2 text-sm text-ink-3"
-            >
-              <span className="text-ink-3 mt-1">•</span>
-              <span>{detail}</span>
-            </li>
-          ))}
-        </ul>
-
-        {/* Technologies */}
-        <div className="flex flex-wrap gap-2 pt-2">
-          {item.technologies.map((tech) => (
-            <Badge
-              key={tech}
-              variant="secondary"
-              className="text-xs"
-            >
-              {tech}
-            </Badge>
-          ))}
+        <div className="md:text-right">
+          <p className="text-[17px] text-ink">{range}</p>
+          <p className="text-sm text-ink-3">
+            {duration(first.startDate, latest.endDate, lang)}
+          </p>
         </div>
       </div>
-    </motion.div>
+
+      <p className="mt-8 max-w-3xl text-lg leading-relaxed text-ink-2 md:text-xl">
+        {item.summary}
+      </p>
+      {item.badge && (
+        <span
+          className="mt-5 inline-flex items-center rounded-full border px-3.5 py-1 text-sm"
+          style={{
+            color: ICE,
+            borderColor: `${ICE}40`,
+            background: `${ICE}12`,
+          }}
+        >
+          {item.badge}
+        </span>
+      )}
+
+      {/* Roles timeline */}
+      <ol className="relative mt-12 space-y-12">
+        <span className="absolute bottom-2 left-[5px] top-2 w-px bg-line-strong" />
+        {item.roles.map((role, i) => {
+          const active = isCurrent && i === 0;
+          return (
+            <li key={role.role + role.startDate} className="relative pl-10">
+              <span
+                className={cn(
+                  "absolute left-0 top-[9px] h-[11px] w-[11px] rounded-full border-2",
+                  active ? "" : "border-line-strong bg-surface",
+                )}
+                style={
+                  active
+                    ? {
+                        borderColor: ICE,
+                        background: ICE,
+                        boxShadow: `0 0 14px ${ICE}`,
+                      }
+                    : undefined
+                }
+              />
+              <h4 className="text-xl tracking-[-0.02em] text-ink md:text-2xl">
+                {role.role}
+              </h4>
+              <p className="mt-1 text-sm text-ink-3">
+                {month(role.startDate, lang)} –{" "}
+                {role.endDate ? month(role.endDate, lang) : present} ·{" "}
+                {duration(role.startDate, role.endDate, lang)} · {role.mode}
+              </p>
+              <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-ink">
+                {role.scope}
+              </p>
+
+              {role.groups && (
+                <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {role.groups.map((group) => (
+                    <div
+                      key={group.title}
+                      className="rounded-2xl bg-surface-2/70 p-5 md:p-6"
+                    >
+                      <p
+                        className="mb-3 text-xs font-semibold uppercase tracking-[0.08em]"
+                        style={{ color: ICE }}
+                      >
+                        {group.title}
+                      </p>
+                      <Bullets items={group.items} />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {role.highlights && (
+                <div className="mt-5">
+                  <Bullets items={role.highlights} />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      {/* Stack used there */}
+      <div className="mt-12 flex flex-wrap gap-2 border-t border-line pt-8">
+        {item.technologies.map((tech) => (
+          <span
+            key={tech}
+            className="rounded-full bg-surface-2 px-3 py-1 text-xs text-ink-2"
+          >
+            {tech}
+          </span>
+        ))}
+      </div>
+    </Reveal>
   );
 }
 
 export function Experience() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   return (
     <Section id="experience">
       <Container>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, ease: smoothEase }}
-        >
-          <p className="font-mono text-sm text-ink-3 mb-4">
-            $ cat experience.log
-          </p>
-          <div className="flex items-center gap-3 mb-4">
-            <Briefcase className="h-8 w-8 text-ink-2" />
-            <h2 className="text-3xl md:text-4xl font-bold text-ink">
-              {t.experience.title}
-            </h2>
-          </div>
-          <p className="text-ink-2 mb-12">{t.experience.subtitle}</p>
+        <SectionHeader
+          eyebrow={t.nav.experience}
+          title={t.experience.title}
+          subtitle={t.experience.subtitle}
+        />
 
-          <div>
-            {t.experience.entries.map((item, index) => (
-              <ExperienceCard
-                key={item.company + item.role + item.startDate}
-                item={item}
-                index={index}
-                isLast={index === t.experience.entries.length - 1}
-                presentLabel={t.experience.present}
-              />
-            ))}
-          </div>
-        </motion.div>
+        <div className="space-y-4">
+          {t.experience.companies.map((item) => (
+            <CompanyCard
+              key={item.company}
+              item={item}
+              present={t.experience.present}
+              lang={language}
+            />
+          ))}
+        </div>
       </Container>
     </Section>
   );

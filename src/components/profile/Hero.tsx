@@ -1,198 +1,122 @@
-import { motion } from "framer-motion";
-import { Github, Linkedin, MapPin, Mail } from "lucide-react";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useTypewriter } from "@/hooks/useTypewriter";
-import { smoothEase } from "@/lib/motion";
+import { appleEase } from "@/lib/motion";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface HeroProps {
   name: string;
   avatarImage: string;
   yearsExperience: number;
-  socials?: {
-    github?: string;
-    linkedin?: string;
-  };
   email: string;
 }
 
-/**
- * Large portrait with terminal-style corner brackets. Desktop only — mobile
- * uses the small circular avatar inline with the `$ whoami` prompt.
- */
-function PhotoFrame({ src, alt }: { src: string; alt: string }) {
-  const bracket = "absolute h-6 w-6 border-ink/60 pointer-events-none";
+const enter = (delay: number) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 1.2, delay, ease: appleEase },
+});
 
-  return (
-    <div className="relative">
-      <span
-        aria-hidden="true"
-        className={`${bracket} -top-2 -left-2 border-t-2 border-l-2`}
-      />
-      <span
-        aria-hidden="true"
-        className={`${bracket} -top-2 -right-2 border-t-2 border-r-2`}
-      />
-      <span
-        aria-hidden="true"
-        className={`${bracket} -bottom-2 -left-2 border-b-2 border-l-2`}
-      />
-      <span
-        aria-hidden="true"
-        className={`${bracket} -bottom-2 -right-2 border-b-2 border-r-2`}
-      />
-      <img
-        src={src}
-        alt={alt}
-        className="aspect-[4/5] w-full rounded-2xl border border-line object-cover object-top"
-      />
-    </div>
-  );
-}
+// Dissolves the grey studio backdrop into the page's black, keeping the face.
+// Temporary switch while comparing the hero with and without the portrait.
+const SHOW_PHOTO = false;
 
-export function Hero({
-  name,
-  avatarImage,
-  yearsExperience,
-  socials,
-  email,
-}: HeroProps) {
+const portraitMask =
+  "radial-gradient(ellipse 60% 64% at 50% 44%, #000 42%, transparent 80%)";
+
+export function Hero({ name, avatarImage, yearsExperience, email }: HeroProps) {
   const { t } = useLanguage();
-  const { displayed, done } = useTypewriter(t.hero.greeting);
+  const ref = useRef<HTMLDivElement>(null);
+  // Bumping the key remounts the name, replaying the ice sweep on hover.
+  const [cycle, setCycle] = useState(0);
 
-  const revealContainer = {
-    hidden: {},
-    visible: {
-      transition: { staggerChildren: 0.12 },
-    },
-  };
-
-  const revealItem = {
-    hidden: { opacity: 0, y: 16 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: smoothEase },
-    },
-  };
+  // As the hero scrolls away the portrait recedes and the type drifts up.
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+  const photoScale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
+  const photoOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -80]);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[1.1fr_0.9fr] gap-10 md:gap-8 lg:gap-16 items-center">
-      {/* Text column — first in DOM so mobile leads with the headline */}
-      <div>
-        {/* Prompt line, with the circular avatar inline on mobile */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, ease: smoothEase }}
-          className="flex items-center gap-3 mb-3"
-        >
-          <img
-            src={avatarImage}
-            alt={name}
-            className="md:hidden h-11 w-11 shrink-0 rounded-full border border-line object-cover object-top"
-          />
-          <p className="font-mono text-sm text-ink-3">$ whoami</p>
-        </motion.div>
-
-        {/* Typewriter headline */}
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink mb-5 min-h-[1.2em]">
-          {displayed}
-          <span
-            aria-hidden="true"
-            className="inline-block w-[3px] md:w-[4px] h-[0.85em] ml-1 -mb-1 bg-ink animate-pulse"
-          />
-        </h1>
-
-        <motion.div
-          initial="hidden"
-          animate={done ? "visible" : "hidden"}
-          variants={revealContainer}
-        >
-          {/* Subtitle */}
-          <motion.p
-            variants={revealItem}
-            className="text-lg md:text-xl text-ink-2 max-w-xl mb-7"
-          >
-            {t.hero.role} — {t.hero.tagline}
-          </motion.p>
-
-          {/* CTAs */}
-          <motion.div
-            variants={revealItem}
-            className="flex flex-wrap gap-3 sm:gap-4 mb-8"
-          >
-            <Button asChild>
-              <a href="#projects">{t.hero.viewProjects}</a>
-            </Button>
-            <Button variant="outline" asChild>
-              <a href={`mailto:${email}`}>
-                <Mail className="h-4 w-4 mr-2" />
-                {t.hero.getInTouch}
-              </a>
-            </Button>
-          </motion.div>
-
-          {/* Credentials row */}
-          <motion.div
-            variants={revealItem}
-            className="flex items-center gap-4"
-          >
-            <div className="flex min-w-0 flex-col gap-y-1 sm:flex-row sm:items-center sm:gap-x-5">
-              <p className="flex items-center gap-1 text-sm text-ink-3">
-                <MapPin className="h-3.5 w-3.5 shrink-0" />
-                {t.hero.location}
-              </p>
-
-              <div className="hidden sm:block h-8 w-px bg-line" />
-
-              <span className="font-mono text-sm text-ink-2 whitespace-nowrap">
-                <span className="text-ink font-semibold">
-                  {yearsExperience}+
-                </span>{" "}
-                {t.hero.yearsExperience}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1 ml-auto shrink-0">
-              {socials?.github && (
-                <a
-                  href={socials.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-full text-ink-3 hover:text-ink hover:bg-surface-2 transition-all duration-200"
-                  aria-label="GitHub"
-                >
-                  <Github className="h-4 w-4" />
-                </a>
-              )}
-              {socials?.linkedin && (
-                <a
-                  href={socials.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-full text-ink-3 hover:text-ink hover:bg-surface-2 transition-all duration-200"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin className="h-4 w-4" />
-                </a>
-              )}
-            </div>
-          </motion.div>
-        </motion.div>
-      </div>
-
-      {/* Photo column — desktop only */}
+    <div ref={ref} className="relative flex flex-col items-center text-center">
+      {/* Portrait — the stage */}
+      {SHOW_PHOTO && (
       <motion.div
-        initial={{ opacity: 0, scale: 0.94 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8, delay: 0.2, ease: smoothEase }}
-        className="hidden md:block"
+        style={{ scale: photoScale, opacity: photoOpacity }}
+        className="relative w-full max-w-[min(560px,90vw)]"
       >
-        <PhotoFrame src={avatarImage} alt={name} />
-        <p className="mt-4 font-mono text-xs text-ink-3">
-          // {t.hero.location}
-        </p>
+        <motion.img
+          src={avatarImage}
+          alt={name}
+          initial={{ opacity: 0, scale: 1.06 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 2, ease: appleEase }}
+          style={{ maskImage: portraitMask, WebkitMaskImage: portraitMask }}
+          className="aspect-[1199/1312] w-full object-cover object-top brightness-[0.85] contrast-[1.15] grayscale"
+        />
+      </motion.div>
+      )}
+
+      {/* Name sits over the base of the portrait */}
+      <motion.div
+        style={{ y: textY }}
+        className={`relative z-10 flex flex-col items-center ${
+          SHOW_PHOTO
+            ? "-mt-[calc(min(560px,90vw)*0.36)]"
+            : "min-h-[calc(100svh-8rem)] justify-center"
+        }`}
+      >
+        <motion.p
+          {...enter(0.5)}
+          className="mb-2 text-lg font-semibold text-ink-2 md:text-xl"
+        >
+          {t.hero.role}
+        </motion.p>
+
+        <motion.h1
+          {...enter(0.6)}
+          className="text-[clamp(3.5rem,11vw,8.5rem)] leading-[1.02] tracking-[-0.045em] text-ink"
+        >
+          <span
+            key={cycle}
+            onMouseEnter={() => setCycle((c) => c + 1)}
+            style={{ animationDelay: cycle === 0 ? "1.1s" : "0s" }}
+            className="text-ice animate-ice inline-block pb-[0.06em]"
+          >
+            {name}.
+          </span>
+        </motion.h1>
+
+        <motion.p
+          {...enter(0.75)}
+          className="text-fade mt-6 max-w-2xl text-2xl font-semibold leading-tight tracking-[-0.02em] md:text-4xl"
+        >
+          {t.hero.tagline}
+        </motion.p>
+
+        <motion.div
+          {...enter(0.9)}
+          className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4"
+        >
+          <Button asChild size="lg">
+            <a href="#projects">{t.hero.viewProjects}</a>
+          </Button>
+          <a
+            href={`mailto:${email}`}
+            className="group flex items-center text-[17px] text-ink transition-colors hover:text-ink-2"
+          >
+            {t.hero.getInTouch}
+            <ChevronRight className="ml-0.5 h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+          </a>
+        </motion.div>
+
+        <motion.p {...enter(1)} className="mt-9 text-base text-ink-2 md:text-lg">
+          {t.hero.current} · {t.hero.location} · {yearsExperience}+{" "}
+          {t.hero.yearsExperience}
+        </motion.p>
       </motion.div>
     </div>
   );
